@@ -1,0 +1,19 @@
+﻿@using SmartX.Client.Services
+@inject FirebaseAuthService FirebaseAuth
+
+<Router AppAssembly="@typeof(App).Assembly"
+        NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        @if (routeData.PageType == typeof(Pages.Login))
+        {
+            <RouteView RouteData="@routeData"
+                       DefaultLayout="@typeof(Layout.MainLayout)" />
+        }
+        else
+        {
+            <ProtectedRouteView RouteData="@routeData" />
+        }
+
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>

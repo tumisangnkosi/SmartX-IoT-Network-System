@@ -1,0 +1,283 @@
+﻿
+/* ====================================
+   SmartX Pink Telemetry Dashboard
+   ==================================== */
+
+.smartx-telemetry-page {
+    --smartx-plum: #541638;
+    --smartx-berry: #87285f;
+    --smartx-pink: #c72c7c;
+    --smartx-rose: #e66ba7;
+    --smartx-border: #efd7e4;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 10px 0 40px;
+    color: #4a2a3d;
+}
+
+/* Hero */
+
+.telemetry-hero {
+    padding: 34px 38px;
+    margin-bottom: 25px;
+    border-radius: 20px;
+    background: linear-gradient( 120deg, #541638 0%, #87285f 55%, #c72c7c 100% );
+    color: white;
+}
+
+.telemetry-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: #ffd4e9;
+}
+
+.telemetry-hero h1 {
+    margin: 12px 0;
+    font-size: clamp(26px, 3vw, 35px);
+    font-weight: 800;
+    color: white;
+}
+
+.telemetry-hero p {
+    max-width: 640px;
+    margin: 0;
+    color: #f9dce9;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Dashboard grid */
+
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+/* Telemetry cards */
+
+.telemetry-card {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--smartx-border);
+    background: white;
+    box-shadow: 0 6px 22px rgba(105, 30, 75, 0.07);
+}
+
+.telemetry-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 22px;
+    background: linear-gradient( 110deg, #541638, #a33278 );
+    color: white;
+}
+
+    .telemetry-card-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 750;
+        color: white;
+    }
+
+    .telemetry-card-header span {
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.16);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+.telemetry-card-body {
+    padding: 25px;
+}
+
+/* Labels and controls */
+
+.smartx-telemetry-page .form-label,
+.smartx-telemetry-page .form-check-label {
+    color: #652847;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.smartx-telemetry-page .form-control,
+.smartx-telemetry-page .form-select {
+    min-height: 45px;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #e9cbdc;
+    border-radius: 10px;
+    background: #fffafd;
+    color: #541638;
+    font-size: 13px;
+}
+
+    .smartx-telemetry-page .form-control:focus,
+    .smartx-telemetry-page .form-select:focus {
+        border-color: #c72c7c;
+        box-shadow: 0 0 0 3px rgba(199, 44, 124, 0.12);
+    }
+
+.smartx-telemetry-page .form-check-input:checked {
+    background-color: #c72c7c;
+    border-color: #c72c7c;
+}
+
+/* Pink buttons */
+
+.telemetry-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 22px;
+    border: 1px solid #b52b77;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #a52470, #cf3a8a);
+    color: white;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+    .telemetry-primary-button:hover:not(:disabled) {
+        background: #92225f;
+        border-color: #92225f;
+        color: white;
+    }
+
+    .telemetry-primary-button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+/* Ring-buffer table */
+
+.smartx-telemetry-page .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 11px;
+    border: 1px solid #efd7e4;
+}
+
+.smartx-telemetry-page .table {
+    margin-bottom: 0;
+    font-size: 13px;
+    --bs-table-striped-bg: #fff3f9;
+}
+
+    .smartx-telemetry-page .table thead th {
+        padding: 12px;
+        background: #f9e7f1;
+        color: #642a4b;
+        border-bottom: 1px solid #ebc9dc;
+        font-weight: 750;
+    }
+
+    .smartx-telemetry-page .table tbody td {
+        padding: 11px 12px;
+        color: #644459;
+        vertical-align: middle;
+    }
+
+/* Operator overload section */
+
+.aggregate-card {
+    margin-top: 25px;
+}
+
+.aggregate-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    gap: 16px;
+    align-items: end;
+    max-width: 730px;
+}
+
+    .aggregate-inputs > div {
+        min-width: 0;
+    }
+
+.aggregate-results {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 24px;
+}
+
+.result-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 20px;
+    background: #fff3f9;
+    border: 1px solid #f0d6e5;
+    border-radius: 13px;
+}
+
+    .result-item span {
+        color: #87647a;
+        font-size: 12px;
+    }
+
+    .result-item strong {
+        color: #87285f;
+        font-size: 22px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+/* Status messages */
+
+.smartx-telemetry-page .alert {
+    border-radius: 11px;
+    font-size: 13px;
+}
+
+.smartx-telemetry-page .alert-success {
+    background: #e7f6ed;
+    color: #276b44;
+    border-color: #b9e7c9;
+}
+
+.smartx-telemetry-page .alert-danger {
+    background: #fff0f1;
+    color: #a53142;
+    border-color: #efc2c9;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1150px) {
+    .telemetry-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .telemetry-hero {
+        padding: 26px 22px;
+    }
+
+    .telemetry-card-body {
+        padding: 18px;
+    }
+
+    .aggregate-inputs {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aggregate-results {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

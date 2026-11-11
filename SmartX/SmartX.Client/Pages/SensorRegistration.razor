@@ -1,0 +1,414 @@
+﻿@page "/sensors/register"
+@inject SmartX.Client.Services.SmartXApiClient Api
+@using SmartX.Shared.Dto
+@using SmartX.Shared.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JS
+@using Microsoft.JSInterop
+
+<PageTitle>Register Sensor — Smart-X</PageTitle>
+<div class="smartx-sensor-page">
+
+<h2>Sensor Registration</h2>
+<p class="text-muted">Register a new device on the Smart-X mesh.</p>
+
+<EditForm Model="@registration" OnValidSubmit="HandleValidSubmit" class="col-md-6">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label class="form-label">Device MAC Address</label>
+        <InputText @bind-Value="registration.MacAddress" class="form-control" placeholder="AA:BB:CC:DD:EE:FF" />
+        <ValidationMessage For="@(() => registration.MacAddress)" class="text-danger small" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Deployment Location</label>
+        <InputText @bind-Value="registration.DeploymentLocation" class="form-control" placeholder="e.g. Sub-Zone B" />
+        <ValidationMessage For="@(() => registration.DeploymentLocation)" class="text-danger small" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Sensor Category</label>
+        <InputSelect @bind-Value="registration.Category" class="form-select">
+            <option value="0">Environmental</option>
+            <option value="1">Power Consumption</option>
+            <option value="2">Actuator</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => registration.Category)" class="text-danger small" />
+    </div>
+
+    <button type="submit" class="btn btn-success" disabled="@isSubmitting">
+        @(isSubmitting ? "Registering..." : "Register Sensor")
+    </button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success mt-3">@successMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger mt-3">@errorMessage</div>
+}
+
+<hr class="my-4" />
+
+<!-- Import multiple sensors from a TXT file -->
+<div class="card shadow-sm my-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Import IoT Devices from TXT</h5>
+    </div>
+
+    <div class="card-body">
+        <p class="text-muted">
+            Upload a TXT file containing one device per line:
+            MAC Address, Deployment Location, Category.
+        </p>
+
+        <p class="small text-muted">
+            Categories: 0 = Environmental,
+            1 = Power Consumption,
+            2 = Actuator.
+        </p>
+
+        <InputFile OnChange="HandleDeviceImportSelected"
+                   accept=".txt"
+                   class="form-control mb-3" />
+
+        <button class="btn btn-success"
+                disabled="@(isImporting || importFile is null)"
+                @onclick="ImportDevices">
+            @(isImporting ? "Importing Devices..." : "Import Devices")
+        </button>
+
+        @if (!string.IsNullOrEmpty(importFeedback))
+        {
+            <div class="alert @(importHasError ? "alert-danger" : "alert-success") mt-3"
+                 role="status">
+                @importFeedback
+            </div>
+        }
+
+        @if (importResult is not null)
+        {
+            <div class="mt-3">
+                <p><strong>Imported:</strong> @importResult.Imported</p>
+                <p><strong>Skipped:</strong> @importResult.Skipped</p>
+                <p><strong>Rejected:</strong> @importResult.Rejected</p>
+
+                @foreach (var error in importResult.Errors)
+                {
+                    <p class="text-danger small mb-1">@error</p>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<h4>Registered Sensors</h4>
+@if (sensors is null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (sensors.Count == 0)
+{
+    <p class="text-muted">No sensors registered yet.</p>
+}
+else
+{
+        <div class="table-responsive">
+            <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>MAC Address</th>
+                <th>Location</th>
+                <th>Category</th>
+                <th>Registered</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sensor in sensors)
+            {
+                <tr>
+                    <td>@sensor.MacAddress</td>
+                    <td>@sensor.DeploymentLocation</td>
+                    <td>@sensor.Category</td>
+                    <td>@sensor.RegisteredAtUtc.ToLocalTime().ToString("g")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+        </div>
+
+    <hr class="my-4" />
+    <h4>Attach Media / Logs to a Sensor</h4>
+
+    <div class="mb-3 col-md-4">
+        <label class="form-label">Sensor</label>
+
+        <select class="form-select"
+                @bind="uploadSensorId"
+                @bind:after="LoadSelectedAttachmentsAsync">
+            @foreach (var s in sensors)
+            {
+                <option value="@s.Id">
+                    @s.MacAddress (@s.DeploymentLocation)
+                </option>
+            }
+        </select>
+
+    </div>
+
+    <div class="mb-3 col-md-6">
+        <InputFile OnChange="HandleFileSelected" class="form-control" />
+    </div>
+
+    <button class="btn btn-primary" @onclick="UploadFile" disabled="@(isUploading || selectedFile is null)">
+        @(isUploading ? "Uploading & Encrypting..." : "Upload Attachment")
+    </button>
+
+    @if (!string.IsNullOrEmpty(uploadFeedback))
+    {
+        <div class="alert @(uploadFeedbackIsError ? "alert-danger" : "alert-success") mt-3">@uploadFeedback</div>
+    }
+
+    @if (attachments is not null && attachments.Count > 0)
+    {
+            <div class="table-responsive">
+        <table class="table table-sm mt-3">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Uploaded</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in attachments)
+                {
+                    <tr>
+                        <td>@a.OriginalFileName</td>
+                        <td>@FormatBytes(a.FileSizeBytes)</td>
+                        <td>@a.UploadedAtUtc.ToLocalTime().ToString("g")</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    @onclick="() => DownloadAttachment(a)">
+                                Download
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+            </div>
+    }
+}
+</div>
+
+@code {
+    private SensorRegistrationDto registration = new();
+    private List<SensorDevice>? sensors;
+    private bool isSubmitting = false;
+    private string? successMessage;
+    private string? errorMessage;
+
+    private int uploadSensorId;
+    private IBrowserFile? selectedFile;
+    private bool isUploading;
+    private string? uploadFeedback;
+    private bool uploadFeedbackIsError;
+    private List<MediaAttachment>? attachments;
+
+    private IBrowserFile? importFile;
+    private bool isImporting;
+    private bool importHasError;
+    private string? importFeedback;
+    private DeviceImportResult? importResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSensorsAsync();
+    }
+
+    private async Task LoadSensorsAsync()
+    {
+        sensors = await Api.GetSensorsAsync();
+        if (sensors.Count > 0 && uploadSensorId == 0)
+        {
+            uploadSensorId = sensors[0].Id;
+            attachments = await Api.GetAttachmentsAsync(uploadSensorId);
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+        successMessage = null;
+        errorMessage = null;
+
+        var (success, error) = await Api.RegisterSensorAsync(registration);
+
+        if (success)
+        {
+            successMessage = $"Sensor {registration.MacAddress} registered successfully.";
+            registration = new(); // reset form
+            await LoadSensorsAsync(); // refresh the table
+        }
+        else
+        {
+            errorMessage = $"Registration failed: {error}";
+        }
+
+        isSubmitting = false;
+    }
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+    }
+
+    private async Task UploadFile()
+    {
+        if (selectedFile is null) return;
+
+        isUploading = true;
+        uploadFeedback = null;
+
+        try
+        {
+            // 10 MB max — reasonable cap for config files, logs, and deployment photos.
+            await using var stream = selectedFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+            var (success, error) = await Api.UploadMediaAsync(
+                uploadSensorId, selectedFile.Name, selectedFile.ContentType, stream);
+
+            if (success)
+            {
+                uploadFeedback = $"{selectedFile.Name} uploaded and encrypted successfully.";
+                uploadFeedbackIsError = false;
+                attachments = await Api.GetAttachmentsAsync(uploadSensorId);
+            }
+            else
+            {
+                uploadFeedback = $"Upload failed: {error}";
+                uploadFeedbackIsError = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            uploadFeedback = $"Upload failed: {ex.Message}";
+            uploadFeedbackIsError = true;
+        }
+
+        isUploading = false;
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        return $"{bytes / (1024.0 * 1024.0):F1} MB";
+    }
+
+    
+    private void HandleDeviceImportSelected(InputFileChangeEventArgs e)
+    {
+        importFile = e.File;
+        importResult = null;
+        importFeedback = null;
+    }
+
+    private async Task ImportDevices()
+    {
+        if (importFile is null || isImporting)
+            return;
+
+        isImporting = true;
+        importFeedback = null;
+        importResult = null;
+
+        try
+        {
+            if (!Path.GetExtension(importFile.Name)
+                .Equals(".txt", StringComparison.OrdinalIgnoreCase))
+            {
+                importHasError = true;
+                importFeedback = "Please select a TXT file.";
+                return;
+            }
+
+            await using var stream = importFile.OpenReadStream(
+                maxAllowedSize: 1024 * 1024);
+
+            var (result, error) = await Api.ImportDevicesAsync(
+                stream, importFile.Name);
+
+            if (result is null)
+            {
+                importHasError = true;
+                importFeedback = $"Import failed: {error}";
+                return;
+            }
+
+            importResult = result;
+            importHasError = result.Rejected > 0;
+
+            importFeedback =
+                $"Import complete: {result.Imported} devices registered.";
+
+            // Refresh the grid immediately after importing.
+            await LoadSensorsAsync();
+        }
+        catch (Exception ex)
+        {
+            importHasError = true;
+            importFeedback = $"Import failed: {ex.Message}";
+        }
+        finally
+        {
+            isImporting = false;
+        }
+    }
+ 
+    private async Task DownloadAttachment(MediaAttachment attachment)
+    {
+        try
+        {
+            var bytes = await Api.DownloadAttachmentAsync(attachment.Id);
+
+            using var stream = new MemoryStream(bytes);
+            using var streamReference = new DotNetStreamReference(stream);
+
+            await JS.InvokeVoidAsync(
+                "smartXDownloadFile",
+                attachment.OriginalFileName,
+                streamReference);
+        }
+        catch (Exception)
+        {
+            uploadFeedbackIsError = true;
+            uploadFeedback = "Unable to download the attachment.";
+        }
+    }
+
+    private async Task LoadSelectedAttachmentsAsync()
+    {
+        attachments = null;
+
+        if (uploadSensorId <= 0)
+            return;
+
+        try
+        {
+            attachments = await Api.GetAttachmentsAsync(uploadSensorId);
+        }
+        catch (Exception)
+        {
+            uploadFeedbackIsError = true;
+            uploadFeedback = "Unable to load attachments for this sensor.";
+        }
+    }
+
+
+}

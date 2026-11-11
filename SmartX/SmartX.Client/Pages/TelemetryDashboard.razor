@@ -1,0 +1,336 @@
+﻿@page "/telemetry"
+@inject SmartX.Client.Services.SmartXApiClient Api
+@using SmartX.Shared.Dto
+@using SmartX.Shared.Models
+
+<PageTitle>Telemetry | SmartX IoT</PageTitle>
+
+<div class="smartx-telemetry-page">
+
+    <!-- Page Header -->
+    <section class="telemetry-hero">
+        <span class="telemetry-eyebrow">LIVE SENSOR MONITORING</span>
+
+        <h1>Sensor Telemetry Ingestion</h1>
+
+        <p>
+            Submit live sensor readings, monitor ring-buffer history
+            and analyse telemetry data across your SmartX network.
+        </p>
+    </section>
+
+    @if (sensors is null)
+    {
+        <div class="telemetry-notice">
+            Loading sensors...
+        </div>
+    }
+    else if (sensors.Count == 0)
+    {
+        <div class="alert alert-warning mt-4">
+            No sensors registered yet.
+            <a href="/sensors/register">Register one first</a>.
+        </div>
+    }
+    else
+    {
+        <!-- Main telemetry cards -->
+        <div class="telemetry-grid">
+
+            <!-- Reading Submission -->
+            <section class="telemetry-card">
+                <div class="telemetry-card-header">
+                    <h2>Submit Sensor Reading</h2>
+                    <span>LIVE INPUT</span>
+                </div>
+
+                <div class="telemetry-card-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Sensor</label>
+
+                        <select class="form-select"
+                                @bind="selectedSensorId"
+                                @bind:after="OnSensorChanged">
+
+                            @foreach (var s in sensors)
+                            {
+                                <option value="@s.Id">
+                                    @s.MacAddress (@s.DeploymentLocation)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Reading Type</label>
+
+                        <select class="form-select" @bind="selectedKind">
+                            <option value="@TelemetryKind.FloatReading">
+                                Float (soil moisture, temperature)
+                            </option>
+                            <option value="@TelemetryKind.IntReading">
+                                Int (power wattage)
+                            </option>
+                            <option value="@TelemetryKind.BoolReading">
+                                Bool (valve open/closed)
+                            </option>
+                        </select>
+                    </div>
+
+                    @if (selectedKind == TelemetryKind.FloatReading)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Float Value</label>
+
+                            <input type="number"
+                                   step="0.1"
+                                   class="form-control"
+                                   @bind="floatValue" />
+                        </div>
+                    }
+                    else if (selectedKind == TelemetryKind.IntReading)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Int Value</label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   @bind="intValue" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-3 form-check">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   id="boolValueCheck"
+                                   @bind="boolValue" />
+
+                            <label class="form-check-label"
+                                   for="boolValueCheck">
+                                Valve Open
+                            </label>
+                        </div>
+                    }
+
+                    <button class="btn telemetry-primary-button"
+                            @onclick="SubmitReading"
+                            disabled="@isSubmitting">
+
+                        @(isSubmitting ? "Submitting..." : "Submit Reading")
+                    </button>
+
+                    @if (!string.IsNullOrEmpty(feedback))
+                    {
+                        <div class="alert @(feedbackIsError ? "alert-danger" : "alert-success") mt-3">
+                            @feedback
+                        </div>
+                    }
+
+                </div>
+            </section>
+
+            <!-- Ring Buffer History -->
+            <section class="telemetry-card">
+                <div class="telemetry-card-header">
+                    <h2>Ring Buffer History</h2>
+                    <span>SENSOR #@selectedSensorId</span>
+                </div>
+
+                <div class="telemetry-card-body">
+
+                    @if (history is null)
+                    {
+                        <p class="text-muted">
+                            Select a sensor to view history.
+                        </p>
+                    }
+                    else if (history.Count == 0)
+                    {
+                        <p class="text-muted">
+                            No readings yet for this sensor.
+                        </p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Kind</th>
+                                        <th>Value</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var r in history)
+                                    {
+                                        <tr>
+                                            <td>@r.Kind</td>
+                                            <td>@r.DisplayValue</td>
+                                            <td>
+                                                @r.TimestampUtc.ToLocalTime().ToString("HH:mm:ss")
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Operator Overloading Section -->
+        <section class="telemetry-card aggregate-card">
+
+            <div class="telemetry-card-header">
+                <h2>Operator Overload Demonstration</h2>
+                <span>DATA ANALYTICS</span>
+            </div>
+
+            <div class="telemetry-card-body">
+
+                <p class="text-muted">
+                    Demonstrates the overloaded +, - and &gt; operators
+                    using two TelemetryPacket float readings.
+                </p>
+
+                <div class="aggregate-inputs">
+
+                    <div>
+                        <label class="form-label">Value A</label>
+
+                        <input type="number"
+                               step="0.1"
+                               class="form-control"
+                               @bind="aggregateValueA" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Value B</label>
+
+                        <input type="number"
+                               step="0.1"
+                               class="form-control"
+                               @bind="aggregateValueB" />
+                    </div>
+
+                    <button class="btn telemetry-primary-button"
+                            @onclick="RunAggregate">
+                        Compute
+                    </button>
+
+                </div>
+
+                @if (aggregateResult is not null)
+                {
+                    <div class="aggregate-results">
+
+                        <div class="result-item">
+                            <span>Sum (A + B)</span>
+                            <strong>@aggregateResult.Sum</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>Delta (A - B)</span>
+                            <strong>@aggregateResult.Delta</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>A &gt; B</span>
+                            <strong>@aggregateResult.SensorAExceedsSensorB</strong>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        </section>
+    }
+
+</div>
+
+
+@code {
+    private List<SensorDevice>? sensors;
+    private int selectedSensorId;
+    private TelemetryKind selectedKind = TelemetryKind.FloatReading;
+    private float floatValue;
+    private int intValue;
+    private bool boolValue;
+    private bool isSubmitting;
+    private string? feedback;
+    private bool feedbackIsError;
+    private List<TelemetryReadingRecord>? history;
+
+    private float aggregateValueA;
+    private float aggregateValueB;
+    private AggregateResultDto? aggregateResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        sensors = await Api.GetSensorsAsync();
+        if (sensors.Count > 0)
+        {
+            selectedSensorId = sensors[0].Id;
+            await LoadHistoryAsync();
+        }
+    }
+
+    private async Task OnSensorChanged()
+    {
+        await LoadHistoryAsync();
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        history = await Api.GetHistoryAsync(selectedSensorId);
+    }
+
+    private async Task SubmitReading()
+    {
+        isSubmitting = true;
+        feedback = null;
+
+        var dto = new TelemetryReadingDto
+        {
+            SensorDeviceId = selectedSensorId,
+            Kind = selectedKind,
+            FloatValue = selectedKind == TelemetryKind.FloatReading ? floatValue : null,
+            IntValue = selectedKind == TelemetryKind.IntReading ? intValue : null,
+            BoolValue = selectedKind == TelemetryKind.BoolReading ? boolValue : null
+        };
+
+        var (success, record, error) = await Api.IngestReadingAsync(dto);
+
+        if (success)
+        {
+            feedback = $"Reading ingested: {record!.DisplayValue}";
+            feedbackIsError = false;
+            await LoadHistoryAsync();
+        }
+        else
+        {
+            feedback = $"Ingestion failed: {error}";
+            feedbackIsError = true;
+        }
+
+        isSubmitting = false;
+    }
+
+    private async Task RunAggregate()
+    {
+        aggregateResult = await Api.AggregateAsync(new AggregateRequestDto
+        {
+            SensorAId = selectedSensorId,
+            ValueA = aggregateValueA,
+            SensorBId = selectedSensorId,
+            ValueB = aggregateValueB
+        });
+    }
+}

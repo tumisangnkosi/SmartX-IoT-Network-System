@@ -1,0 +1,145 @@
+﻿@using System.Globalization
+@using SmartX.Shared.Models
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Live Sensor Telemetry Graph</h5>
+    </div>
+
+    <div class="card-body">
+        @if (ChartReadings.Count < 2)
+        {
+            <p class="text-muted">
+                At least two numeric telemetry readings are needed
+                to display the graph.
+            </p>
+        }
+        else
+        {
+            <svg viewBox="0 0 700 300"
+                 class="w-100"
+                 role="img"
+                 aria-label="Sensor telemetry line graph">
+
+                <!-- Graph axes -->
+                <line x1="60" y1="20" x2="60" y2="250"
+                      stroke="gray" stroke-width="2" />
+
+                <line x1="60" y1="250" x2="670" y2="250"
+                      stroke="gray" stroke-width="2" />
+
+                <!-- Sensor readings -->
+                <polyline points="@LinePoints"
+                          fill="none"
+                          stroke="#198754"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round" />
+
+                @foreach (var point in ChartPoints)
+                {
+                    <circle cx="@point.X"
+                            cy="@point.Y"
+                            r="4"
+                            fill="#198754">
+                        <title>
+                            @point.Value.ToString("F2", CultureInfo.InvariantCulture)
+                            at @point.Time.ToString("HH:mm:ss") UTC
+                        </title>
+                    </circle>
+                }
+
+                <text x="20" y="25" font-size="12" fill="currentColor">
+                    @MaximumValue.ToString("F1", CultureInfo.InvariantCulture)
+                </text>
+
+                <text x="20" y="250" font-size="12" fill="currentColor">
+                    @MinimumValue.ToString("F1", CultureInfo.InvariantCulture)
+                </text>
+
+                <text x="60" y="275" font-size="12" fill="currentColor">
+                    @ChartReadings.First().Time.ToString("HH:mm:ss")
+                </text>
+
+                <text x="610" y="275" font-size="12" fill="currentColor">
+                    @ChartReadings.Last().Time.ToString("HH:mm:ss")
+                </text>
+
+                <text x="310" y="295" font-size="12" fill="currentColor">
+                    Time (UTC)
+                </text>
+            </svg>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<TelemetryReadingRecord> Readings { get; set; } = new();
+
+    private List<(DateTime Time, double Value)> ChartReadings =>
+        Readings
+            .OrderBy(r => r.TimestampUtc)
+            .Select(r => new
+            {
+                r.TimestampUtc,
+                IsValid = double.TryParse(
+                    r.DisplayValue,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out double value),
+                Value = double.TryParse(
+                    r.DisplayValue,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out double parsed) ? parsed : 0
+            })
+            .Where(r => r.IsValid && double.IsFinite(r.Value))
+            .Select(r => (Time: r.TimestampUtc, Value: r.Value))
+            .ToList();
+
+    private double MinimumValue =>
+        ChartReadings.Count > 0
+            ? ChartReadings.Min(r => r.Value)
+            : 0;
+
+    private double MaximumValue =>
+        ChartReadings.Count > 0
+            ? ChartReadings.Max(r => r.Value)
+            : 0;
+
+    private List<(double X, double Y, double Value, DateTime Time)> ChartPoints
+    {
+        get
+        {
+            var readings = ChartReadings;
+
+            if (readings.Count < 2)
+                return new();
+
+            double minimum = readings.Min(r => r.Value);
+            double maximum = readings.Max(r => r.Value);
+            double range = Math.Max(maximum - minimum, 0.001);
+
+            double firstTime = readings.First().Time.Ticks;
+            double lastTime = readings.Last().Time.Ticks;
+            double timeRange = Math.Max(lastTime - firstTime, 1);
+
+            return readings.Select(r =>
+            {
+                double x = 60 +
+                    ((r.Time.Ticks - firstTime) / timeRange) * 610;
+
+                double y = 250 -
+                    ((r.Value - minimum) / range) * 230;
+
+                return (X: x, Y: y, Value: r.Value, Time: r.Time);
+            }).ToList();
+        }
+    }
+
+    private string LinePoints => string.Join(" ",
+        ChartPoints.Select(p =>
+            $"{p.X.ToString("F2", CultureInfo.InvariantCulture)}," +
+            $"{p.Y.ToString("F2", CultureInfo.InvariantCulture)}"));
+}

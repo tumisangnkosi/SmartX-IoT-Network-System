@@ -1,0 +1,300 @@
+﻿
+/* =====================================
+   SmartX Pink Mesh Health Dashboard
+   ===================================== */
+
+.smartx-mesh-page {
+    --smartx-plum: #541638;
+    --smartx-berry: #87285f;
+    --smartx-pink: #c72c7c;
+    --smartx-border: #efd7e4;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 10px 0 40px;
+    color: #4a2a3d;
+}
+
+/* Hero */
+
+.mesh-hero {
+    padding: 35px 38px;
+    border-radius: 20px;
+    background: linear-gradient( 120deg, #541638 0%, #87285f 55%, #c72c7c 100% );
+    color: white;
+    margin-bottom: 24px;
+}
+
+.mesh-eyebrow {
+    display: inline-block;
+    color: #ffd4e9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.mesh-hero h1 {
+    margin: 12px 0;
+    color: white;
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 800;
+}
+
+.mesh-hero p {
+    max-width: 690px;
+    margin: 0;
+    color: #f9dce9;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Monitoring status */
+
+.mesh-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 15px 19px;
+    border: 1px solid #efd7e4;
+    border-radius: 12px;
+    background: #fff8fc;
+}
+
+.mesh-status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #762b55;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mesh-pulse {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d34190;
+    box-shadow: 0 0 0 5px #f9d7e9;
+}
+
+.mesh-status-label {
+    color: #966d85;
+    font-size: 12px;
+}
+
+/* Statistics */
+
+.mesh-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.mesh-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid var(--smartx-border);
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(105, 30, 75, 0.06);
+}
+
+.mesh-stat-label {
+    color: #79556b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mesh-stat-number {
+    color: #87285f;
+    font-size: 35px;
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+.mesh-stat-description {
+    color: #957e8c;
+    font-size: 12px;
+}
+
+.warning-stat .mesh-stat-number {
+    color: #a56b13;
+}
+
+.critical-stat .mesh-stat-number {
+    color: #b02d44;
+}
+
+/* Recent alerts */
+
+.mesh-alert-card {
+    overflow: hidden;
+    border: 1px solid var(--smartx-border);
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 6px 24px rgba(105, 30, 75, 0.07);
+}
+
+.mesh-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 24px;
+    background: linear-gradient( 110deg, #541638, #a33278 );
+    color: white;
+}
+
+    .mesh-card-header h2 {
+        margin: 0;
+        color: white;
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .mesh-card-header span {
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.16);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+    }
+
+.mesh-card-body {
+    padding: 22px;
+}
+
+.mesh-alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mesh-alert-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 18px;
+    border: 1px solid #efd7e4;
+    border-left: 4px solid #ca6b9c;
+    border-radius: 11px;
+    background: #fffafd;
+}
+
+.mesh-alert-content {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.mesh-alert-message {
+    color: #57384a;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.mesh-alert-time {
+    flex-shrink: 0;
+    color: #93778a;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Severity styling */
+
+.mesh-alert-item.list-group-item-warning {
+    border-left-color: #ca8b1e;
+    background: #fffaf0;
+}
+
+.mesh-alert-item.list-group-item-danger {
+    border-left-color: #c1344a;
+    background: #fff4f5;
+}
+
+.mesh-alert-item .badge {
+    font-size: 11px;
+    padding: 7px 10px;
+    border-radius: 7px;
+}
+
+    .mesh-alert-item .badge.bg-info {
+        background: #e5e8f7 !important;
+        color: #354f80 !important;
+    }
+
+/* Empty state */
+
+.mesh-empty-state {
+    padding: 35px 20px;
+    text-align: center;
+    background: #fff8fc;
+    border-radius: 12px;
+    color: #886d7e;
+    font-size: 13px;
+}
+
+    .mesh-empty-state strong {
+        display: block;
+        color: #652847;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .mesh-empty-state a {
+        color: #b32d78;
+        font-weight: 700;
+    }
+
+/* Footer */
+
+.mesh-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #efd7e4;
+    color: #9c7b8f;
+    font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+    .mesh-stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mesh-hero {
+        padding: 27px 22px;
+    }
+
+    .mesh-card-body {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 600px) {
+    .mesh-alert-item {
+        flex-direction: column;
+    }
+
+    .mesh-alert-time {
+        align-self: flex-end;
+    }
+}

@@ -1,0 +1,86 @@
+@SmartX.Api_HostAddress = http://127.0.0.1:5145
+
+
+### Ingest a float reading (e.g. soil moisture)
+POST {{SmartX.Api_HostAddress}}/api/telemetry/ingest
+Content-Type: application/json
+
+{
+  "sensorDeviceId": 1,
+  "kind": "FloatReading",
+  "floatValue": 42.7
+}
+
+###
+
+### Get history for sensor 1
+GET {{SmartX.Api_HostAddress}}/api/telemetry/1/history
+
+###
+
+### Aggregate two readings (operator overload demo)
+POST {{SmartX.Api_HostAddress}}/api/telemetry/aggregate
+Content-Type: application/json
+
+{
+  "sensorAId": 1,
+  "valueA": 100.5,
+  "sensorBId": 2,
+  "valueB": 55.3
+}
+
+###
+
+
+### Create root deployment node: Facility A
+POST {{SmartX.Api_HostAddress}}/api/deployment/nodes
+Content-Type: application/json
+
+{
+  "name": "Facility A",
+  "parentId": null
+}
+
+###
+
+### Create child node: Zone 1 (set parentId to whatever Id Facility A got back, e.g. 1)
+POST {{SmartX.Api_HostAddress}}/api/deployment/nodes
+Content-Type: application/json
+
+{
+  "name": "Zone 1",
+  "parentId": 1
+}
+
+###
+
+### Create grandchild node: Sub-Zone B (set parentId to Zone 1's Id, e.g. 2)
+POST {{SmartX.Api_HostAddress}}/api/deployment/nodes
+Content-Type: application/json
+
+{
+  "name": "Sub-Zone B",
+  "parentId": 2
+}
+
+###
+
+### Validate Sub-Zone B's hierarchy (use its actual Id, e.g. 3)
+GET {{SmartX.Api_HostAddress}}/api/deployment/validate/3
+
+###
+
+### Submit a jagged-array batch (3 uneven batches)
+POST {{SmartX.Api_HostAddress}}/api/telemetry/batch
+Content-Type: application/json
+
+{
+  "sensorDeviceId": 1,
+  "batches": [
+    [21.5, 22.1, 21.8],
+    [23.0],
+    [20.9, 21.2, 21.5, 22.0]
+  ]
+}
+
+###

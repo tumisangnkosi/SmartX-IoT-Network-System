@@ -1,0 +1,428 @@
+﻿
+/* =========================================
+   SmartX Command Stream - Pink Dashboard
+   ========================================= */
+
+.smartx-command-page {
+    --smartx-plum: #541638;
+    --smartx-berry: #87285f;
+    --smartx-pink: #c72c7c;
+    --smartx-rose: #e66ba7;
+    --smartx-light: #fff0f7;
+    --smartx-border: #efd7e4;
+    padding: 10px 0 35px;
+    color: #4a2a3d;
+}
+
+    /* Main page title */
+
+    .smartx-command-page h1 {
+        color: var(--smartx-plum);
+        font-size: clamp(27px, 3vw, 36px);
+        font-weight: 800;
+        letter-spacing: -0.7px;
+    }
+
+    .smartx-command-page > p.text-muted {
+        color: #947b8a !important;
+        font-size: 14px;
+        margin-bottom: 28px;
+    }
+
+    /* Main dashboard cards */
+
+    .smartx-command-page ::deep .card {
+        border: 1px solid var(--smartx-border);
+        border-radius: 17px;
+        background: #ffffff;
+        overflow: hidden;
+        box-shadow: 0 6px 22px rgba(105, 30, 75, 0.07) !important;
+        transition: box-shadow 0.2s ease;
+        min-width: 0;
+    }
+
+        .smartx-command-page ::deep .card:hover {
+            box-shadow: 0 9px 26px rgba(105, 30, 75, 0.11) !important;
+        }
+
+    /* All dashboard headers */
+
+    .smartx-command-page ::deep .card-header {
+        padding: 17px 21px;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+        background: linear-gradient( 110deg, #541638 0%, #87285f 55%, #bb3a82 100% ) !important;
+        color: #ffffff !important;
+    }
+
+        .smartx-command-page ::deep .card-header h5 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 750;
+            color: #ffffff;
+        }
+
+        /* Keep alert sections visually distinct */
+
+        .smartx-command-page ::deep .card-header.bg-danger {
+            background: linear-gradient( 110deg, #9f2854, #c54873 ) !important;
+        }
+
+    .smartx-command-page ::deep .card-body {
+        padding: 23px;
+    }
+
+    /* Nested cards, especially search history and insights */
+
+    .smartx-command-page ::deep .card .card {
+        border-color: #f1dce7;
+        background: #fff9fc;
+        box-shadow: none !important;
+    }
+
+        .smartx-command-page ::deep .card .card:hover {
+            box-shadow: none !important;
+        }
+
+    /* Card headings */
+
+    .smartx-command-page ::deep .card-body h5,
+    .smartx-command-page ::deep .card-body h6 {
+        color: var(--smartx-plum);
+        font-weight: 750;
+    }
+
+    /* Form labels */
+
+    .smartx-command-page ::deep .form-label {
+        color: #652847;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    /* Inputs and dropdowns */
+
+    .smartx-command-page ::deep .form-control,
+    .smartx-command-page ::deep .form-select {
+        min-height: 43px;
+        border: 1px solid #e9cbdc;
+        border-radius: 9px;
+        background-color: #fffafd;
+        color: #541638;
+        font-size: 13px;
+    }
+
+        .smartx-command-page ::deep .form-control:focus,
+        .smartx-command-page ::deep .form-select:focus {
+            border-color: var(--smartx-pink);
+            box-shadow: 0 0 0 3px rgba(199,44,124,0.12);
+        }
+
+    /* Primary action buttons */
+
+    .smartx-command-page ::deep .btn-success {
+        background: linear-gradient( 110deg, #a52470, #cf3a8a ) !important;
+        border-color: #bb2d79 !important;
+        color: white !important;
+        border-radius: 9px;
+        font-weight: 700;
+        padding: 10px 17px;
+    }
+
+        .smartx-command-page ::deep .btn-success:hover:not(:disabled) {
+            background: #92225f !important;
+            border-color: #92225f !important;
+        }
+
+    /* Secondary action buttons */
+
+    .smartx-command-page ::deep .btn-outline-success {
+        color: #b72c77;
+        border-color: #ce76a5;
+        background: #fffafd;
+        border-radius: 9px;
+        font-weight: 650;
+    }
+
+        .smartx-command-page ::deep .btn-outline-success:hover:not(:disabled) {
+            background: #bd2d7c;
+            border-color: #bd2d7c;
+            color: white;
+        }
+
+    /* Undo command button */
+
+    .smartx-command-page ::deep .btn-outline-warning {
+        color: #8d4c21;
+        background: #fff8ed;
+        border-color: #e5bf80;
+        border-radius: 9px;
+        font-weight: 700;
+    }
+
+        .smartx-command-page ::deep .btn-outline-warning:hover:not(:disabled) {
+            background: #f3dcaf;
+            border-color: #c99449;
+            color: #613716;
+        }
+
+    /* Disabled state */
+
+    .smartx-command-page ::deep .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    /* Tables */
+
+    .smartx-command-page ::deep .table-responsive {
+        border: 1px solid #f0dce7;
+        border-radius: 10px;
+    }
+
+    .smartx-command-page ::deep .table {
+        margin-bottom: 0;
+        font-size: 13px;
+        --bs-table-striped-bg: #fff3f9;
+        --bs-table-hover-bg: #fde8f2;
+    }
+
+        .smartx-command-page ::deep .table thead th {
+            background: #f9e7f1;
+            color: #642a4b;
+            font-weight: 750;
+            padding: 12px;
+            border-bottom: 1px solid #ebc9dc;
+        }
+
+        .smartx-command-page ::deep .table tbody td {
+            padding: 11px 12px;
+            vertical-align: middle;
+            color: #644459;
+        }
+
+    /* Command status badges */
+
+    .smartx-command-page ::deep .badge.bg-success {
+        color: #1c653d !important;
+        background: #d9f2e3 !important;
+    }
+
+    .smartx-command-page ::deep .badge.bg-secondary {
+        color: #635a66 !important;
+        background: #ece8ed !important;
+    }
+
+    /* Empty state text */
+
+    .smartx-command-page ::deep .text-muted {
+        color: #907889 !important;
+    }
+
+    /* Suggested actions */
+
+    .smartx-command-page ::deep .text-success {
+        color: #a52770 !important;
+        font-weight: 650;
+    }
+
+    /* Alert and status messages */
+
+    .smartx-command-page ::deep .alert-info {
+        background: #fce9f3;
+        color: #763052;
+        border-color: #e8bed4;
+        border-radius: 10px;
+    }
+
+    /* Priority queue JSON output */
+
+    .smartx-command-page ::deep pre {
+        padding: 20px !important;
+        background: #fff7fb !important;
+        border: 1px solid #efd5e4 !important;
+        border-radius: 11px !important;
+        color: #632948;
+        font-size: 12px;
+        line-height: 1.7;
+        overflow-x: auto;
+    }
+
+    /* Improve wrapping on narrow screens */
+
+    .smartx-command-page ::deep .card-header,
+    .smartx-command-page ::deep .card-body {
+        min-width: 0;
+    }
+
+@media (max-width: 768px) {
+    .smartx-command-page h1 {
+        font-size: 27px;
+    }
+
+    .smartx-command-page ::deep .card-body {
+        padding: 17px;
+    }
+
+    .smartx-command-page ::deep .card-header {
+        padding: 15px 17px;
+    }
+
+    .smartx-command-page ::deep .table {
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   SMARTX DASHBOARD LAYOUT FIX
+   ========================================= */
+
+/* Prevent dashboard from expanding beyond its page. */
+.smartx-command-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+    box-sizing: border-box;
+}
+
+/* Organise the main dashboard into equal columns. */
+.command-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    align-items: start;
+}
+
+    /* Search card occupies the entire top row. */
+    .command-cards-grid > .card {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        margin: 0 !important;
+    }
+
+    /* Remove Bootstrap column wrappers from grid positioning.
+   Keep all their existing contents and functionality. */
+    .command-cards-grid > .col-lg-6 {
+        display: contents;
+    }
+
+        /* Arrange the cards themselves in the grid. */
+        .command-cards-grid > .col-lg-6 > .card {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            height: auto !important;
+            margin: 0 !important;
+            align-self: start;
+        }
+
+/* Prevent input fields, tables and nested content from
+   forcing cards outside their assigned grid column. */
+.smartx-command-page .card,
+.smartx-command-page .card-body,
+.smartx-command-page .card-header,
+.smartx-command-page .input-group {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+    /* Keep long content within cards. */
+    .smartx-command-page .card-body p,
+    .smartx-command-page .card-body h5,
+    .smartx-command-page .card-body h6 {
+        overflow-wrap: anywhere;
+    }
+
+/* Protect table layout. */
+.smartx-command-page .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Telemetry table can scroll instead of stretching. */
+.smartx-command-page .table {
+    width: 100%;
+}
+
+/* Make JSON demonstration results readable. */
+.smartx-command-page pre {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap !important;
+    word-break: break-word;
+}
+
+/* Priority queue section remains below the dashboard. */
+.smartx-command-page > .card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 24px !important;
+    position: relative;
+    clear: both;
+}
+
+/* Prevent graphical elements from stretching the grid. */
+.command-cards-grid svg {
+    max-width: 100%;
+}
+
+/* Make form controls fit narrower columns. */
+.smartx-command-page .form-control,
+.smartx-command-page .form-select {
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* Medium screens: use one dashboard column. */
+@media (max-width: 1200px) {
+    .command-cards-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+        .command-cards-grid > .card {
+            grid-column: 1;
+        }
+}
+
+/* Mobile improvements. */
+@media (max-width: 640px) {
+    .smartx-command-page {
+        padding: 8px 0 24px;
+    }
+
+    .command-cards-grid {
+        gap: 16px;
+    }
+
+    .smartx-command-page .card-body {
+        padding: 16px;
+    }
+
+    .smartx-command-page .card-header h5 {
+        font-size: 15px;
+    }
+
+    .smartx-command-page .input-group {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+        .smartx-command-page .input-group > .form-control,
+        .smartx-command-page .input-group > .btn {
+            width: 100%;
+            border-radius: 9px !important;
+        }
+}
+

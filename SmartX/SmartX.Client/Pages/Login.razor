@@ -1,0 +1,152 @@
+﻿@page "/login"
+@using SmartX.Client.Services
+@inject FirebaseAuthService FirebaseAuth
+@inject NavigationManager Navigation
+
+<PageTitle>Login | SmartX IoT</PageTitle>
+
+<div class="smartx-login-page">
+
+    <div class="login-wrapper">
+
+        <!-- Branding -->
+        <div class="login-branding">
+            <div class="login-logo" aria-hidden="true">✦</div>
+
+            <div>
+                <h1>SmartX IoT</h1>
+                <p>INTELLIGENT MESH PLATFORM</p>
+            </div>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card">
+
+            <div class="login-card-header">
+                <div class="login-header-symbol" aria-hidden="true">⌁</div>
+
+                <h2>Welcome Back</h2>
+
+                <p>
+                    Sign in to your intelligent IoT workspace
+                </p>
+            </div>
+
+            <div class="login-card-body">
+
+                <div class="login-intro">
+                    <h3>Secure Sign In</h3>
+                    <p>
+                        Access your connected devices,
+                        telemetry and intelligent insights.
+                    </p>
+                </div>
+
+                <form @onsubmit="HandleLogin"
+                      @onsubmit:preventDefault="true">
+
+                    <div class="login-form-group">
+                        <label for="email">Email Address</label>
+
+                        <input id="email"
+                               type="email"
+                               class="login-input"
+                               placeholder="Enter your email address"
+                               autocomplete="username"
+                               @bind="email"
+                               required />
+                    </div>
+
+                    <div class="login-form-group">
+                        <label for="password">Password</label>
+
+                        <input id="password"
+                               type="password"
+                               class="login-input"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               @bind="password"
+                               required />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger"
+                             role="alert">
+                            @errorMessage
+                        </div>
+                    }
+
+                    <button type="submit"
+                            class="login-submit-button"
+                            disabled="@isLoading">
+
+                        @if (isLoading)
+                        {
+                            <span>Signing in...</span>
+                        }
+                        else
+                        {
+                            <span>Secure Sign In</span>
+                            <span aria-hidden="true">→</span>
+                        }
+
+                    </button>
+
+                </form>
+
+                <div class="login-security">
+                    <span aria-hidden="true">◇</span>
+                    Protected by Firebase Authentication
+                </div>
+
+            </div>
+        </div>
+
+        <div class="login-footer">
+            SmartX IoT Mesh Ecosystem
+            <span>•</span>
+            Secure Device Management
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    private string email = "";
+    private string password = "";
+    private string errorMessage = "";
+    private bool isLoading = false;
+
+    private async Task HandleLogin()
+    {
+        isLoading = true;
+        errorMessage = "";
+
+        try
+        {
+            bool success = await FirebaseAuth.LoginAsync(email, password);
+
+            if (success)
+            {
+                password = "";
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                errorMessage = "Invalid email or password.";
+                password = "";
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to sign in. Please try again.";
+            password = "";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

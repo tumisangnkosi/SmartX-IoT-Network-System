@@ -1,0 +1,267 @@
+﻿@page "/deployment-tree"
+@inject SmartX.Client.Services.SmartXApiClient Api
+@using SmartX.Shared.Models
+@using SmartX.Shared.Validation
+
+<PageTitle>Deployment Tree | SmartX IoT</PageTitle>
+
+<div class="smartx-deployment-page">
+
+    <!-- Page Header -->
+    <section class="deployment-hero">
+        <span class="deployment-eyebrow">NETWORK ORGANISATION</span>
+
+        <h1>Deployment Hierarchy</h1>
+
+        <p>
+            Organise your SmartX facilities, create network zones
+            and validate parent-child relationships across your
+            IoT deployment.
+        </p>
+    </section>
+
+    <!-- Management Cards -->
+    <div class="deployment-grid">
+
+        <!-- Create Node -->
+        <section class="deployment-card">
+            <div class="deployment-card-header">
+                <h2>Create Deployment Node</h2>
+                <span>NODE MANAGEMENT</span>
+            </div>
+
+            <div class="deployment-card-body">
+
+                <p class="deployment-description">
+                    Add a facility, zone or sub-zone to your network.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label">Node Name</label>
+
+                    <input type="text"
+                           class="form-control"
+                           @bind="newNodeName"
+                           placeholder="e.g. Sub-Zone B" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Parent Node (optional)
+                    </label>
+
+                    <select class="form-select"
+                            @bind="newNodeParentId">
+
+                        <option value="">-- No parent (root) --</option>
+
+                        @if (nodes is not null)
+                        {
+                            @foreach (var n in nodes)
+                            {
+                                <option value="@n.Id">
+                                    @n.Id — @n.Name
+                                </option>
+                            }
+                        }
+
+                    </select>
+
+                    <small class="deployment-help">
+                        Leave blank to create a root facility.
+                    </small>
+                </div>
+
+                <button class="btn deployment-primary-button"
+                        @onclick="CreateNode"
+                        disabled="@(isCreating || string.IsNullOrWhiteSpace(newNodeName))">
+
+                    @(isCreating ? "Creating..." : "Create Node")
+                </button>
+
+                @if (!string.IsNullOrEmpty(createFeedback))
+                {
+                    <div class="alert @(createFeedbackIsError ? "alert-danger" : "alert-success") mt-3">
+                        @createFeedback
+                    </div>
+                }
+
+            </div>
+        </section>
+
+        <!-- Validation -->
+        <section class="deployment-card">
+            <div class="deployment-card-header">
+                <h2>Validate Node Hierarchy</h2>
+                <span>VALIDATION</span>
+            </div>
+
+            <div class="deployment-card-body">
+
+                <p class="deployment-description">
+                    Verify that a node is correctly connected
+                    to the root of the deployment hierarchy.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Node ID to Validate
+                    </label>
+
+                    <input type="number"
+                           class="form-control"
+                           @bind="validateNodeId" />
+                </div>
+
+                <button class="btn deployment-primary-button"
+                        @onclick="ValidateNode"
+                        disabled="@isValidating">
+
+                    @(isValidating ? "Validating..." : "Validate Hierarchy")
+                </button>
+
+                @if (validationResult is not null)
+                {
+                    <div class="alert @(validationResult.IsValid ? "alert-success" : "alert-danger") mt-3">
+
+                        <strong>
+                            @(validationResult.IsValid ? "Valid Hierarchy" : "Invalid Hierarchy")
+                        </strong>
+
+                        <p class="mb-0 mt-1">
+                            @validationResult.Message
+                        </p>
+                    </div>
+                }
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Existing Nodes -->
+    <section class="deployment-card deployment-nodes-card">
+
+        <div class="deployment-card-header">
+            <h2>Existing Network Nodes</h2>
+            <span>
+                @(nodes?.Count ?? 0) REGISTERED
+            </span>
+        </div>
+
+        <div class="deployment-card-body">
+
+            @if (nodes is null)
+            {
+                <p class="deployment-empty-state">
+                    Loading deployment nodes...
+                </p>
+            }
+            else if (nodes.Count == 0)
+            {
+                <p class="deployment-empty-state">
+                    No deployment nodes created yet.
+                    Add your first facility using the form above.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+
+                        <thead>
+                            <tr>
+                                <th>Node ID</th>
+                                <th>Node Name</th>
+                                <th>Parent Node</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var n in nodes)
+                            {
+                                <tr>
+                                    <td>@n.Id</td>
+                                    <td>@n.Name</td>
+                                    <td>
+                                        @(n.ParentId?.ToString() ?? "— Root")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="deployment-footer">
+        <span>SmartX Network Management</span>
+        <span>Secure Deployment Hierarchy</span>
+    </footer>
+
+</div>
+
+@code {
+    private List<DeploymentNode>? nodes;
+
+    private string newNodeName = string.Empty;
+    private string newNodeParentId = string.Empty;
+    private bool isCreating;
+    private string? createFeedback;
+    private bool createFeedbackIsError;
+
+    private int validateNodeId;
+    private bool isValidating;
+    private ValidationResult? validationResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNodes();
+    }
+
+    private async Task LoadNodes()
+    {
+        nodes = await Api.GetDeploymentNodesAsync();
+    }
+
+    private async Task CreateNode()
+    {
+        isCreating = true;
+        createFeedback = null;
+
+        var node = new DeploymentNode
+        {
+            Name = newNodeName,
+            ParentId = int.TryParse(newNodeParentId, out var pid) ? pid : null
+        };
+
+        var (success, error) = await Api.CreateDeploymentNodeAsync(node);
+
+        if (success)
+        {
+            createFeedback = $"Node '{newNodeName}' created successfully.";
+            createFeedbackIsError = false;
+            newNodeName = string.Empty;
+            newNodeParentId = string.Empty;
+            await LoadNodes();
+        }
+        else
+        {
+            createFeedback = $"Failed to create node: {error}";
+            createFeedbackIsError = true;
+        }
+
+        isCreating = false;
+    }
+
+    private async Task ValidateNode()
+    {
+        isValidating = true;
+        validationResult = await Api.ValidateDeploymentNodeAsync(validateNodeId);
+        isValidating = false;
+    }
+}

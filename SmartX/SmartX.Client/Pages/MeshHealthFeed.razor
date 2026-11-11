@@ -1,0 +1,189 @@
+﻿@page "/mesh-health"
+@implements IDisposable
+@inject SmartX.Client.Services.SmartXApiClient Api
+@using SmartX.Shared.Dto
+
+<PageTitle>Mesh Health | SmartX IoT</PageTitle>
+
+<div class="smartx-mesh-page">
+
+    <!-- Page Header -->
+    <section class="mesh-hero">
+        <span class="mesh-eyebrow">LIVE NETWORK MONITORING</span>
+
+        <h1>Mesh Health Monitor</h1>
+
+        <p>
+            Monitor sensor health, track live alerts and identify
+            critical events across your SmartX IoT mesh network.
+        </p>
+    </section>
+
+    <!-- Monitoring Status -->
+    <div class="mesh-status-bar">
+        <div class="mesh-status-indicator">
+            <span class="mesh-pulse" aria-hidden="true"></span>
+            Auto-refreshing every 3 seconds
+        </div>
+
+        <span class="mesh-status-label">
+            Live Alert Feed
+        </span>
+    </div>
+
+    <!-- Alert Overview -->
+    <div class="mesh-stats-grid">
+
+        <div class="mesh-stat-card">
+            <span class="mesh-stat-label">Total Alerts</span>
+
+            <strong class="mesh-stat-number">
+                @(alerts?.Count ?? 0)
+            </strong>
+
+            <span class="mesh-stat-description">
+                Recent recorded events
+            </span>
+        </div>
+
+        <div class="mesh-stat-card warning-stat">
+            <span class="mesh-stat-label">Warnings</span>
+
+            <strong class="mesh-stat-number">
+                @(alerts?.Count(a => a.Severity == AlertSeverity.Warning) ?? 0)
+            </strong>
+
+            <span class="mesh-stat-description">
+                Warning-level events
+            </span>
+        </div>
+
+        <div class="mesh-stat-card critical-stat">
+            <span class="mesh-stat-label">Critical Events</span>
+
+            <strong class="mesh-stat-number">
+                @(alerts?.Count(a => a.Severity == AlertSeverity.Critical) ?? 0)
+            </strong>
+
+            <span class="mesh-stat-description">
+                High-priority events
+            </span>
+        </div>
+
+    </div>
+
+    <!-- Recent Alerts -->
+    <section class="mesh-alert-card">
+
+        <div class="mesh-card-header">
+            <h2>Recent Sensor Alerts</h2>
+
+            <span>LIVE UPDATES</span>
+        </div>
+
+        <div class="mesh-card-body">
+
+            @if (alerts is null)
+            {
+                <p class="mesh-empty-state">
+                    Loading sensor alerts...
+                </p>
+            }
+            else if (alerts.Count == 0)
+            {
+                <div class="mesh-empty-state">
+                    <strong>No alerts recorded yet.</strong>
+
+                    <p>
+                        Submit a sensor reading on the
+                        <a href="/telemetry">Telemetry page</a>
+                        to generate alerts.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="mesh-alert-list">
+
+                    @foreach (var alert in alerts)
+                    {
+                        <div class="mesh-alert-item @SeverityRowClass(alert.Severity)">
+
+                            <div class="mesh-alert-content">
+
+                                <span class="badge @SeverityBadgeClass(alert.Severity)">
+                                    @alert.Severity
+                                </span>
+
+                                <span class="mesh-alert-message">
+                                    @alert.Message
+                                </span>
+
+                            </div>
+
+                            <span class="mesh-alert-time">
+                                @alert.TimestampUtc.ToLocalTime().ToString("HH:mm:ss")
+                            </span>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div class="mesh-footer">
+        <span>SmartX Mesh Health Monitoring</span>
+        <span>Automatically refreshed every 3 seconds</span>
+    </div>
+
+</div>
+
+
+@code {
+    private List<AlertDto>? alerts;
+    private System.Threading.Timer? refreshTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAlerts();
+
+        // Auto-refresh every 3 seconds so the feed reflects live system
+        // state without the user needing to manually reload the page.
+        refreshTimer = new System.Threading.Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await RefreshAlerts();
+                StateHasChanged();
+            });
+        }, null, dueTime: 3000, period: 3000);
+    }
+
+    private async Task RefreshAlerts()
+    {
+        alerts = await Api.GetAlertsAsync();
+    }
+
+    private static string SeverityRowClass(AlertSeverity severity) => severity switch
+    {
+        AlertSeverity.Critical => "list-group-item-danger",
+        AlertSeverity.Warning => "list-group-item-warning",
+        _ => ""
+    };
+
+    private static string SeverityBadgeClass(AlertSeverity severity) => severity switch
+    {
+        AlertSeverity.Critical => "bg-danger",
+        AlertSeverity.Warning => "bg-warning text-dark",
+        _ => "bg-info text-dark"
+    };
+
+    public void Dispose()
+    {
+        refreshTimer?.Dispose();
+    }
+}

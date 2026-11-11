@@ -1,0 +1,22 @@
+# Visual Studio temporary files
+.vs/
+*.user
+*.suo
+
+# Build output
+**/bin/
+**/obj/
+
+# Local development configuration
+appsettings.Development.json
+
+# IDE temporary files
+*.vsidx
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+# Generated encrypted storage files
+SmartX/SmartX.Api/Storage/*.enc

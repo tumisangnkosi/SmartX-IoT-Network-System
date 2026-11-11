@@ -1,0 +1,269 @@
+﻿
+/* ========================================
+   SmartX - Pink Sensor Registration Theme
+   ======================================== */
+
+.smartx-sensor-page {
+    --smartx-plum: #541638;
+    --smartx-berry: #87285f;
+    --smartx-pink: #c72c7c;
+    --smartx-rose: #e66ba7;
+    --smartx-blush: #fff0f7;
+    --smartx-border: #efd7e4;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 12px 0 40px;
+    color: #4a2a3d;
+    box-sizing: border-box;
+}
+
+    /* Main page heading */
+
+    .smartx-sensor-page h2 {
+        font-size: clamp(27px, 3vw, 36px);
+        font-weight: 800;
+        color: var(--smartx-plum);
+        letter-spacing: -0.7px;
+        margin-bottom: 8px;
+    }
+
+    .smartx-sensor-page > p.text-muted {
+        color: #927b89 !important;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    /* Registration form as a professional panel */
+
+    .smartx-sensor-page ::deep form {
+        width: 100%;
+        max-width: 680px;
+        padding: 30px;
+        border: 1px solid var(--smartx-border);
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 7px 25px rgba(105, 30, 75, 0.07);
+    }
+
+    /* Card styling */
+
+    .smartx-sensor-page ::deep .card {
+        border: 1px solid var(--smartx-border);
+        border-radius: 18px;
+        background: white;
+        overflow: hidden;
+        box-shadow: 0 7px 25px rgba(105, 30, 75, 0.07) !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .smartx-sensor-page ::deep .card-header {
+        background: linear-gradient( 110deg, #541638 0%, #87285f 55%, #c72c7c 100% ) !important;
+        border: none;
+        padding: 19px 24px;
+        color: white !important;
+    }
+
+        .smartx-sensor-page ::deep .card-header h5 {
+            color: white !important;
+            font-size: 17px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+    .smartx-sensor-page ::deep .card-body {
+        padding: 25px;
+    }
+
+    /* Section headings */
+
+    .smartx-sensor-page h4 {
+        color: var(--smartx-plum);
+        font-size: 22px;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .smartx-sensor-page hr {
+        border-color: #eac8dc;
+        opacity: 0.8;
+        margin-top: 35px !important;
+        margin-bottom: 35px !important;
+    }
+
+    /* Form labels */
+
+    .smartx-sensor-page ::deep .form-label {
+        color: #652847;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    /* Inputs, selects, file upload controls */
+
+    .smartx-sensor-page ::deep .form-control,
+    .smartx-sensor-page ::deep .form-select {
+        min-height: 46px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        border: 1px solid #e9cbdc;
+        border-radius: 10px;
+        background: #fffafd;
+        color: #541638;
+        font-size: 13px;
+    }
+
+        .smartx-sensor-page ::deep .form-control:focus,
+        .smartx-sensor-page ::deep .form-select:focus {
+            border-color: #c72c7c;
+            box-shadow: 0 0 0 3px rgba(199, 44, 124, 0.12);
+        }
+
+        .smartx-sensor-page ::deep .form-control::file-selector-button {
+            background: #fce6f2;
+            color: #87285f;
+            border: none;
+            border-right: 1px solid #e9cbdc;
+        }
+
+    /* Buttons */
+
+    .smartx-sensor-page ::deep .btn-success,
+    .smartx-sensor-page ::deep .btn-primary {
+        padding: 11px 20px;
+        border: 1px solid #b52b77 !important;
+        border-radius: 10px;
+        background: linear-gradient( 110deg, #a52470, #cf3a8a ) !important;
+        color: white !important;
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+        .smartx-sensor-page ::deep .btn-success:hover:not(:disabled),
+        .smartx-sensor-page ::deep .btn-primary:hover:not(:disabled) {
+            background: #92225f !important;
+            border-color: #92225f !important;
+        }
+
+    .smartx-sensor-page ::deep .btn-outline-secondary {
+        color: #ad2b73;
+        border-color: #d98cb4;
+        border-radius: 9px;
+        font-weight: 650;
+    }
+
+        .smartx-sensor-page ::deep .btn-outline-secondary:hover {
+            background: #b72d7b;
+            border-color: #b72d7b;
+            color: white;
+        }
+
+    .smartx-sensor-page ::deep button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* Registered sensor and attachment tables */
+
+    .smartx-sensor-page ::deep .table {
+        width: 100%;
+        font-size: 13px;
+        --bs-table-striped-bg: #fff3f9;
+        --bs-table-hover-bg: #fde8f2;
+    }
+
+        .smartx-sensor-page ::deep .table thead th {
+            background: #f9e7f1;
+            color: #642a4b;
+            font-weight: 750;
+            border-bottom: 1px solid #e8c7d9;
+            padding: 13px 15px;
+        }
+
+        .smartx-sensor-page ::deep .table tbody td {
+            padding: 12px 15px;
+            color: #644459;
+            vertical-align: middle;
+        }
+
+        .smartx-sensor-page ::deep .table tbody tr:hover {
+            background: #fff5fa;
+        }
+
+    /* Allow tables to scroll on narrow screens */
+
+    .smartx-sensor-page ::deep .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        border: 1px solid #efd7e4;
+        border-radius: 11px;
+    }
+
+        .smartx-sensor-page ::deep .table-responsive .table {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+    /* Success and error messages retain distinct meanings */
+
+    .smartx-sensor-page ::deep .alert {
+        border-radius: 11px;
+        font-size: 13px;
+        padding: 14px 17px;
+    }
+
+    .smartx-sensor-page ::deep .alert-success {
+        background: #e7f6ed;
+        color: #276b44;
+        border-color: #b9e7c9;
+    }
+
+    .smartx-sensor-page ::deep .alert-danger {
+        background: #fff0f1;
+        color: #a53142;
+        border-color: #efc2c9;
+    }
+
+    /* Import report */
+
+    .smartx-sensor-page ::deep .card-body strong {
+        color: #652847;
+    }
+
+    /* Better spacing */
+
+    .smartx-sensor-page ::deep .card-body p {
+        line-height: 1.7;
+    }
+
+    .smartx-sensor-page ::deep .text-muted {
+        color: #927b89 !important;
+    }
+
+/* Responsive improvements */
+
+@media (max-width: 768px) {
+    .smartx-sensor-page {
+        padding: 8px 0 25px;
+    }
+
+        .smartx-sensor-page ::deep form {
+            padding: 20px;
+            max-width: 100%;
+        }
+
+        .smartx-sensor-page ::deep .card-body {
+            padding: 19px;
+        }
+
+        .smartx-sensor-page ::deep .card-header {
+            padding: 16px 19px;
+        }
+
+        .smartx-sensor-page h4 {
+            font-size: 19px;
+        }
+}

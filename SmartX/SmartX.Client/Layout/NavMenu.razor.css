@@ -1,0 +1,195 @@
+
+/* SmartX pink navigation theme */
+
+.top-row {
+    min-height: 5.2rem;
+    background: rgba(45, 8, 31, 0.38);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+    .top-row .container-fluid {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    white-space: normal;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #e66ba7, #c72c7c);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.13);
+    color: white;
+    font-size: 24px;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+    .brand-text strong {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: 0.2px;
+    }
+
+    .brand-text small {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 1.1px;
+        color: #f7b9d9;
+    }
+
+/* Navigation sections */
+
+.nav-scrollable {
+    display: flex;
+    flex-direction: column;
+}
+
+    .nav-scrollable .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 16px 0 22px;
+    }
+
+.nav-section-label {
+    padding: 22px 28px 6px;
+    color: #ec9ec8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+    .nav-section-label:first-child {
+        padding-top: 12px;
+    }
+
+.nav-item {
+    font-size: 0.9rem;
+    margin: 0;
+    padding-bottom: 0;
+}
+
+    /* Navigation links */
+
+    .nav-item ::deep a,
+    .nav-item button.nav-link {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 47px;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 11px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #f6dce9;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        text-decoration: none;
+        line-height: 1.35;
+        white-space: normal;
+        transition: background 0.2s, color 0.2s;
+    }
+
+        .nav-item ::deep a:hover,
+        .nav-item button.nav-link:hover {
+            background: rgba(255, 255, 255, 0.11);
+            color: #ffffff;
+        }
+
+        .nav-item ::deep a.active {
+            background: linear-gradient( 90deg, rgba(244, 156, 200, 0.30), rgba(255, 255, 255, 0.10) );
+            border: 1px solid rgba(255, 203, 228, 0.30);
+            color: white;
+            font-weight: 700;
+        }
+
+/* Icons */
+
+.bi {
+    display: inline-block;
+    flex-shrink: 0;
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.bi-house-door-fill-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5Z'/%3E%3C/svg%3E");
+}
+
+/* Footer */
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 25px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff0f7;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.footer-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #f4a8cd;
+}
+
+.sidebar-footer small {
+    display: block;
+    margin-top: 7px;
+    color: #e4a4c4;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+/* Mobile navigation */
+
+.navbar-toggler {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler {
+        display: none;
+    }
+
+    .collapse {
+        display: flex;
+    }
+
+    .nav-scrollable {
+        height: calc(100vh - 5.2rem);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .nav-scrollable {
+        max-height: calc(100vh - 5.2rem);
+        overflow-y: auto;
+    }
+}
