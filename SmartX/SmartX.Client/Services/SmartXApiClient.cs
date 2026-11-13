@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using SmartX.Shared.Dto;
 using SmartX.Shared.Models;
 using SmartX.Shared.Validation;
+using SmartX.Shared.Graphs;
 
 namespace SmartX.Client.Services;
 
@@ -288,4 +289,73 @@ public class SmartXApiClient
     }
 
     public Uri? BaseAddress => _http.BaseAddress;
+
+
+    // PART 3: NETWORK TOPOLOGY AND MESH ROUTING
+
+    // Retrieve the complete simulated mesh network.
+    public async Task<MeshSnapshot?> GetMeshAsync()
+    {
+        return await _http.GetFromJsonAsync<MeshSnapshot>(
+            "api/network/topology",
+            JsonOptions);
+    }
+
+    // Calculate the best weighted route to the gateway.
+    public async Task<MeshRoute?> GetMeshRouteAsync(int sensorId)
+    {
+        return await _http.GetFromJsonAsync<MeshRoute>(
+            $"api/network/route/{sensorId}",
+            JsonOptions);
+    }
+
+    // Simulate taking a sensor online or offline.
+    public async Task<bool> SetMeshNodeOnlineAsync(
+        int sensorId,
+        bool online)
+    {
+        using var response = await _http.PutAsJsonAsync(
+            $"api/network/sensor/{sensorId}/status",
+            new { Online = online });
+
+        return response.IsSuccessStatusCode;
+    }
+
+    // Update the cost of a simulated wireless connection.
+    public async Task<bool> SetMeshLinkAsync(
+        int from,
+        int to,
+        double weight)
+    {
+        using var response = await _http.PutAsJsonAsync(
+            "api/network/link",
+            new
+            {
+                From = from,
+                To = to,
+                Weight = weight
+            });
+
+        return response.IsSuccessStatusCode;
+    }
+
+    // Query historical telemetry from the AVL tree.
+    public async Task<TelemetryRangeResponse?>
+        GetMeshTelemetryAsync(
+            int sensorId,
+            DateTime fromUtc,
+            DateTime toUtc)
+    {
+        string from = Uri.EscapeDataString(
+            fromUtc.ToUniversalTime().ToString("O"));
+
+        string to = Uri.EscapeDataString(
+            toUtc.ToUniversalTime().ToString("O"));
+
+        return await _http.GetFromJsonAsync<TelemetryRangeResponse>(
+            $"api/telemetry/{sensorId}/range" +
+            $"?fromUtc={from}&toUtc={to}",
+            JsonOptions);
+    }
+
 }
