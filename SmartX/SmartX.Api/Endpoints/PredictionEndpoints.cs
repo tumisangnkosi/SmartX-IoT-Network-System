@@ -1,4 +1,5 @@
-﻿using SmartX.Api.Services;
+﻿
+using SmartX.Api.Services;
 
 namespace SmartX.Api.Endpoints;
 
@@ -11,9 +12,11 @@ public static class PredictionEndpoints
             .RequireAuthorization();
 
         // GET /api/insights
-        group.MapGet("/", (PredictionService predictionService) =>
+        group.MapGet("/", async (PredictionService predictionService) =>
         {
-            return Results.Ok(predictionService.GetInsights());
+            var insights = await predictionService.GetInsightsAsync();
+
+            return Results.Ok(insights);
         });
     }
 }

@@ -1,4 +1,7 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using SmartX.Api.Data;
 using SmartX.Shared.Models;
 
 namespace SmartX.Api.Services;
@@ -6,28 +9,31 @@ namespace SmartX.Api.Services;
 public class PredictionService
 {
     private readonly RealTimeDataStore _dataStore;
+    private readonly SmartXDbContext _db;
 
-    public PredictionService(RealTimeDataStore dataStore)
+    public PredictionService(
+        RealTimeDataStore dataStore,
+        SmartXDbContext db)
     {
         _dataStore = dataStore;
+        _db = db;
     }
 
-    public List<AutomatedInsight> GetInsights()
+    public async Task<List<AutomatedInsight>> GetInsightsAsync()
     {
         var insights = new List<AutomatedInsight>();
 
         var readings = _dataStore.GetRecentTimelineReadings(100);
-        var searches = _dataStore.GetSearchHistory();
-        var commands = _dataStore.GetCommandHistory();
 
-        // Group readings by sensor.
+        // Keep the existing telemetry-based insights.
         var sensorGroups = readings.GroupBy(r => r.SensorDeviceId);
 
         foreach (var group in sensorGroups)
         {
-            var recent = group.OrderByDescending(r => r.TimestampUtc)
-                              .Take(5)
-                              .ToList();
+            var recent = group
+                .OrderByDescending(r => r.TimestampUtc)
+                .Take(5)
+                .ToList();
 
             int lowMoistureCount = recent.Count(r =>
                 r.Kind == TelemetryKind.FloatReading &&
@@ -55,7 +61,8 @@ public class PredictionService
                     Title = "Repeated Low Moisture",
                     Description =
                         $"Sensor {group.Key} recorded {lowMoistureCount} low moisture readings among its latest readings.",
-                    SuggestedAction = "Inspect the water supply and consider checking the pump.",
+                    SuggestedAction =
+                        "Inspect the water supply and consider checking the pump.",
                     Severity = "Warning"
                 });
             }
@@ -68,51 +75,64 @@ public class PredictionService
                     Title = "Repeated High Power Consumption",
                     Description =
                         $"Sensor {group.Key} exceeded 1000 W {highPowerCount} times among its latest readings.",
-                    SuggestedAction = "Inspect the smart plug and connected equipment.",
+                    SuggestedAction =
+                        "Inspect the smart plug and connected equipment.",
                     Severity = "Critical"
                 });
             }
         }
 
-        // Identify frequently searched-for devices.
-        var frequentSearches = searches
-            .GroupBy(s => s.SearchTerm.Trim(), StringComparer.OrdinalIgnoreCase)
-            .Where(g => g.Count() >= 3);
-
-        foreach (var searchGroup in frequentSearches)
-        {
-            var searchTerm = searchGroup.Key;
-
-            var matchingDevice = _dataStore.GetRegisteredDevices()
-                .FirstOrDefault(d =>
-                    d.MacAddress.Contains(
-                        searchTerm,
-                        StringComparison.OrdinalIgnoreCase));
-
-            if (matchingDevice is null)
-                continue;
-
-            int commandCount = commands.Count(c =>
-                c.SensorDeviceId == matchingDevice.Id);
-
-            if (commandCount > 0)
+        // Learn which actions most frequently follow each alert type.
+        var learnedActions = await _db.AlertActionHistories
+            .AsNoTracking()
+            .GroupBy(a => new
             {
-                insights.Add(new AutomatedInsight
-                {
-                    SensorDeviceId = matchingDevice.Id,
-                    Title = "Frequently Accessed Device",
-                    Description =
-                        $"Device {matchingDevice.MacAddress} was searched for {searchGroup.Count()} times and has {commandCount} recorded manual commands.",
-                    SuggestedAction =
-                        "Review the device's recent commands and current condition.",
-                    Severity = "Info"
-                });
+                a.AlertType,
+                a.SensorDeviceId,
+                a.ActionType,
+                a.ActionValue,
+                a.CommandState
+            })
+            .Select(g => new
+            {
+                g.Key.AlertType,
+                g.Key.SensorDeviceId,
+                g.Key.ActionType,
+                g.Key.ActionValue,
+                g.Key.CommandState,
+                Count = g.Count()
+            })
+            .OrderByDescending(g => g.Count)
+            .ToListAsync();
+
+        foreach (var action in learnedActions)
+        {
+            string suggestedAction;
+
+            if (action.ActionType == "Command")
+            {
+                suggestedAction =
+                    $"Issue the {action.ActionValue} command with state {action.CommandState}.";
             }
+            else
+            {
+                suggestedAction =
+                    $"Search for device information using '{action.ActionValue}'.";
+            }
+
+            insights.Add(new AutomatedInsight
+            {
+                SensorDeviceId = action.SensorDeviceId,
+                Title = $"Learned Response: {action.AlertType}",
+                Description =
+                    $"This action was recorded {action.Count} time(s) after a {action.AlertType} alert on this sensor.",
+                SuggestedAction = suggestedAction,
+                Severity = action.AlertType == "HIGH_POWER"
+                    ? "Critical"
+                    : "Warning"
+            });
         }
 
-        return insights
-            .OrderByDescending(i => i.Severity == "Critical")
-            .ThenByDescending(i => i.Severity == "Warning")
-            .ToList();
+        return insights;
     }
 }

@@ -97,11 +97,36 @@
                     </div>
                 </div>
 
-            </div>
+                </div>
 
-            <p class="text-muted mt-3 mb-0">
-                Showing @filteredSensors.Count of @sensors.Count devices
-            </p>
+                <!-- Alert Selection -->
+                <div class="mt-3">
+                    <label class="form-label">
+                        Select Alert for Command or Search
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedAlertCorrelationId">
+                        <option value="">Select an alert...</option>
+
+                        @foreach (var alert in alerts)
+                        {
+                            <option value="@alert.CorrelationId">
+                                @alert.AlertType -
+                                Sensor @alert.SensorDeviceId -
+                                @alert.TimestampUtc.ToString("HH:mm:ss")
+                            </option>
+                        }
+                    </select>
+
+                    <small class="text-muted">
+                        Select the alert that prompted your command or device search.
+                    </small>
+                </div>
+
+                <p class="text-muted mt-3 mb-0">
+                    Showing @filteredSensors.Count of @sensors.Count devices
+                </p>
         </div>
     </div>
 
@@ -529,6 +554,7 @@
     private int selectedSensorId;
     private string commandType = "PUMP";
     private string newState = "ON";
+    private string selectedAlertCorrelationId = "";
 
     private bool isLoading = true;
     private bool isBusy;
@@ -560,12 +586,34 @@
 
         _ = RefreshDashboardAsync(refreshCancellation.Token);
     }
-
     private async Task SendCommand()
     {
-        if (selectedSensorId <= 0 || isBusy || !filteredSensors.Any(s => s.Id == selectedSensorId))
+        if (selectedSensorId <= 0 ||
+            isBusy ||
+            !filteredSensors.Any(s => s.Id == selectedSensorId))
         {
             message = "Please select a device from the filtered results.";
+            return;
+        }
+
+        if (!Guid.TryParse(selectedAlertCorrelationId, out Guid alertCorrelationId))
+        {
+            message = "Please select an alert before issuing a command.";
+            return;
+        }
+
+        var selectedAlert = alerts.FirstOrDefault(
+            a => a.CorrelationId == alertCorrelationId);
+
+        if (selectedAlert is null)
+        {
+            message = "The selected alert is no longer available. Refresh and select another alert.";
+            return;
+        }
+
+        if (selectedAlert.SensorDeviceId != selectedSensorId)
+        {
+            message = "Please select the device associated with your chosen alert.";
             return;
         }
 
@@ -577,11 +625,12 @@
             var result = await ApiClient.IssueCommandAsync(
                 selectedSensorId,
                 commandType,
-                newState);
+                newState,
+                alertCorrelationId);
 
             if (result.Success)
             {
-                message = "Command issued successfully.";
+                message = "Command issued and associated with the selected alert.";
                 commands = await ApiClient.GetCommandHistoryAsync();
             }
             else
@@ -598,6 +647,7 @@
             isBusy = false;
         }
     }
+
 
     private async Task UndoCommand()
     {
@@ -737,17 +787,35 @@
         if (isRecordingSearch || string.IsNullOrWhiteSpace(searchText))
             return;
 
+        if (!Guid.TryParse(selectedAlertCorrelationId, out Guid alertCorrelationId))
+        {
+            message = "Please select an alert before recording a search.";
+            return;
+        }
+
+        var selectedAlert = alerts.FirstOrDefault(
+            a => a.CorrelationId == alertCorrelationId);
+
+        if (selectedAlert is null)
+        {
+            message = "The selected alert is no longer available. Refresh and select another alert.";
+            return;
+        }
+
         isRecordingSearch = true;
 
         try
         {
-            bool saved = await ApiClient.RecordDeviceSearchAsync(searchText);
+            bool saved = await ApiClient.RecordDeviceSearchAsync(
+                searchText,
+                alertCorrelationId);
+
             if (saved)
             {
                 searchHistory = await ApiClient.GetDeviceSearchHistoryAsync();
+                message = "Device search recorded and associated with the selected alert.";
             }
-
-            if (!saved)
+            else
             {
                 message = "Unable to record the device search.";
             }
@@ -761,6 +829,7 @@
             isRecordingSearch = false;
         }
     }
+
 
     private async Task LoadInsights()
     {

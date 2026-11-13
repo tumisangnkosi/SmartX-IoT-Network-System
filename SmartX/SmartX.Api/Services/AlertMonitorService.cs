@@ -5,9 +5,7 @@ namespace SmartX.Api.Services;
 
 /// <summary>
 /// Watches ingested telemetry for threshold breaches and notable state
-/// changes, and records them as alerts in a List&lt;AlertDto&gt;. This is
-/// the Dynamic Dashboard Engagement feature — alerts are generated as a
-/// direct side effect of real ingestion, not simulated separately.
+/// changes, and records them as alerts.
 /// </summary>
 public class AlertMonitorService
 {
@@ -20,7 +18,9 @@ public class AlertMonitorService
     private readonly HashSet<string> _activeErrors = new();
     private readonly object _alertLock = new();
 
-    public void EvaluateReading(TelemetryReadingDto reading, TelemetryReadingRecord record)
+    public void EvaluateReading(
+        TelemetryReadingDto reading,
+        TelemetryReadingRecord record)
     {
         switch (reading.Kind)
         {
@@ -37,7 +37,6 @@ public class AlertMonitorService
                 break;
         }
     }
-
 
     private void EvaluateFloat(int sensorId, float value, DateTime timestamp)
     {
@@ -68,9 +67,9 @@ public class AlertMonitorService
             ClearError(sensorId, "LOW_MOISTURE");
             ClearError(sensorId, "HIGH_MOISTURE");
 
-            // Restore Part 1 normal reading notifications.
             AddAlert(
                 sensorId,
+                "NORMAL_MOISTURE",
                 AlertSeverity.Info,
                 $"Sensor {sensorId}: reading nominal ({value:F1}).",
                 timestamp);
@@ -92,20 +91,23 @@ public class AlertMonitorService
         {
             ClearError(sensorId, "HIGH_POWER");
 
-            // Restore Part 1 normal power notifications.
             AddAlert(
                 sensorId,
+                "NORMAL_POWER",
                 AlertSeverity.Info,
                 $"Sensor {sensorId}: power draw nominal ({value}W).",
                 timestamp);
         }
     }
 
-
     private void EvaluateBool(int sensorId, bool isOpen, DateTime timestamp)
     {
-        AddAlert(sensorId, AlertSeverity.Info,
-            $"Sensor {sensorId}: valve state changed to {(isOpen ? "OPEN" : "CLOSED")}.", timestamp);
+        AddAlert(
+            sensorId,
+            "VALVE_STATE_CHANGE",
+            AlertSeverity.Info,
+            $"Sensor {sensorId}: valve state changed to {(isOpen ? "OPEN" : "CLOSED")}.",
+            timestamp);
     }
 
     private void AddUniqueAlert(
@@ -119,11 +121,15 @@ public class AlertMonitorService
 
         lock (_alertLock)
         {
-            // If the error is already active, suppress the duplicate.
             if (!_activeErrors.Add(key))
                 return;
 
-            AddAlert(sensorId, severity, message, timestamp);
+            AddAlert(
+                sensorId,
+                errorType,
+                severity,
+                message,
+                timestamp);
         }
     }
 
@@ -135,14 +141,20 @@ public class AlertMonitorService
         }
     }
 
-
-    private void AddAlert(int sensorId, AlertSeverity severity, string message, DateTime timestamp)
+    private void AddAlert(
+        int sensorId,
+        string alertType,
+        AlertSeverity severity,
+        string message,
+        DateTime timestamp)
     {
         lock (_alertLock)
         {
             _alerts.Add(new AlertDto
             {
                 Id = _nextId++,
+                CorrelationId = Guid.NewGuid(),
+                AlertType = alertType,
                 SensorDeviceId = sensorId,
                 Severity = severity,
                 Message = message,
@@ -152,6 +164,19 @@ public class AlertMonitorService
     }
 
     /// <summary>
+    /// Finds an alert using its unique correlation ID.
+    /// </summary>
+    public AlertDto? GetAlertByCorrelationId(Guid correlationId)
+    {
+        lock (_alertLock)
+        {
+            return _alerts.FirstOrDefault(
+                a => a.CorrelationId == correlationId);
+        }
+    }
+
+
+    /// <summary>
     /// Returns the most recent alerts, newest first.
     /// </summary>
     public List<AlertDto> GetRecentAlerts(int maxCount = 50)
@@ -159,9 +184,9 @@ public class AlertMonitorService
         lock (_alertLock)
         {
             return _alerts
-            .OrderByDescending(a => a.TimestampUtc)
-            .Take(maxCount)
-            .ToList();
+                .OrderByDescending(a => a.TimestampUtc)
+                .Take(maxCount)
+                .ToList();
         }
     }
 }

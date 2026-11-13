@@ -160,17 +160,21 @@ public class SmartXApiClient
 
     // Send a manual override command to a registered device.
     public async Task<(bool Success, string? Error)> IssueCommandAsync(
-        int sensorDeviceId, string commandType, string newState)
+        int sensorDeviceId,
+        string commandType,
+        string newState,
+        Guid alertCorrelationId)
     {
         var request = new
         {
             SensorDeviceId = sensorDeviceId,
             CommandType = commandType,
-            NewState = newState
+            NewState = newState,
+            AlertCorrelationId = alertCorrelationId
         };
 
         using var response = await _http.PostAsJsonAsync(
-            "api/commands", request);
+            "api/commands", request, JsonOptions);
 
         if (response.IsSuccessStatusCode)
             return (true, null);
@@ -178,6 +182,7 @@ public class SmartXApiClient
         var error = await response.Content.ReadAsStringAsync();
         return (false, error);
     }
+
 
     // Undo the most recently issued command.
     public async Task<(bool Success, string? Error)> UndoLastCommandAsync()
@@ -202,17 +207,28 @@ public class SmartXApiClient
     }
 
     // Record an operator's completed device search.
-    public async Task<bool> RecordDeviceSearchAsync(string searchTerm)
+    public async Task<bool> RecordDeviceSearchAsync(
+        string searchTerm,
+        Guid alertCorrelationId)
     {
-        if (string.IsNullOrWhiteSpace(searchTerm))
+        if (string.IsNullOrWhiteSpace(searchTerm) ||
+            alertCorrelationId == Guid.Empty)
+        {
             return false;
+        }
+
+        var request = new
+        {
+            SearchTerm = searchTerm.Trim(),
+            AlertCorrelationId = alertCorrelationId
+        };
 
         using var response = await _http.PostAsJsonAsync(
-            "api/search-history",
-            new { SearchTerm = searchTerm.Trim() });
+            "api/search-history", request, JsonOptions);
 
         return response.IsSuccessStatusCode;
     }
+
 
     // Retrieve recorded device search history.
     public async Task<List<DeviceSearchRecord>> GetDeviceSearchHistoryAsync()
