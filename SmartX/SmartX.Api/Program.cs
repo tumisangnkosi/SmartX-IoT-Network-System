@@ -28,6 +28,8 @@ namespace SmartX.Api
             builder.Services.AddSingleton<TelemetryIngestionService>();
             builder.Services.AddSingleton<FileEncryptionService>();
             builder.Services.AddSingleton<RealTimeDataStore>();
+            builder.Services.AddSingleton<TelemetryHistoryIndex>();
+
 
             builder.Services.AddScoped<PredictionService>();
 
