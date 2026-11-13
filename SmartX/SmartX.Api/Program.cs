@@ -29,12 +29,12 @@ namespace SmartX.Api
             builder.Services.AddSingleton<FileEncryptionService>();
             builder.Services.AddSingleton<RealTimeDataStore>();
             builder.Services.AddSingleton<TelemetryHistoryIndex>();
+            builder.Services.AddSingleton<MeshNetworkService>();
 
 
             builder.Services.AddScoped<PredictionService>();
 
             builder.Services.AddHostedService<TelemetryQueueProcessor>();
-
 
 
             builder.Services.AddCors(options =>
