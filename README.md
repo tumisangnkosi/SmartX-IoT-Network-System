@@ -3,6 +3,7 @@
 # Smart-X — Intelligent IoT Monitoring and Mesh Routing Platform
 
 ## PROG7312 — PoE: Smart-X Network Topology and Mesh Routing (Full Functioning App)
+## Youtube Demo Video link: https://youtu.be/6TbOwZ4pOPc 
 
 Smart-X is a web-based IoT management platform developed using ASP.NET Core, Blazor WebAssembly and C#. It supports sensor registration, telemetry ingestion, device command management, predictive action suggestions, network topology visualisation and mesh routing.
 
