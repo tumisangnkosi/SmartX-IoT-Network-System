@@ -1,0 +1,614 @@
+﻿@page "/network-topology"
+@using SmartX.Shared.Graphs
+@inject SmartX.Client.Services.SmartXApiClient Api
+
+<PageTitle>Network Topology | Smart-X</PageTitle>
+
+<div class="mesh-page container-fluid py-4">
+
+    <div class="mesh-header">
+        <div>
+            <h1>Network Topology &amp; Mesh Routing</h1>
+            <p>Monitor ESP32 sensors, network connectivity,
+                routing and historical telemetry.</p>
+        </div>
+
+        <button class="btn btn-outline-primary"
+                @onclick="LoadNetwork"
+                disabled="@busy">
+            Refresh Network
+        </button>
+    </div>
+
+    <div class="alert alert-info">
+        Demonstration mode: wireless links and their costs
+        are simulated from registered sensors.
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    @if (mesh is null)
+    {
+        <p>Loading network topology...</p>
+    }
+    else
+    {
+        <!-- NETWORK STATISTICS -->
+
+        <div class="mesh-stats">
+
+            <div class="mesh-card">
+                <small>Registered Sensors</small>
+                <h2>@mesh.Nodes.Count(n => !n.IsGateway)</h2>
+            </div>
+
+            <div class="mesh-card">
+                <small>Connected Sensors (BFS)</small>
+                <h2>@mesh.ReachableIds.Count(id => id != 0)</h2>
+            </div>
+
+            <div class="mesh-card">
+                <small>MST Total Weight</small>
+                <h2>@mesh.TotalMstWeight.ToString("0.0")</h2>
+            </div>
+
+            <div class="mesh-card">
+                <small>Network Status</small>
+                <h2>
+                    @(mesh.AllOnlineNodesConnected
+                        ? "Connected"
+                        : "Partitioned")
+                </h2>
+            </div>
+
+        </div>
+
+        <div class="mesh-grid">
+
+            <!-- NETWORK GRAPH -->
+
+            <section class="mesh-panel">
+
+                <h3>IoT Mesh Network</h3>
+
+                <label class="mb-2">
+                    <input type="checkbox"
+                           @bind="showMstOnly" />
+                    Display Minimum Spanning Tree
+                </label>
+
+                <svg viewBox="0 0 760 490"
+                     class="mesh-svg"
+                     role="img"
+                     aria-label="IoT network topology">
+
+                    @foreach (var edge in DisplayEdges())
+                    {
+                        var start = Position(edge.From);
+                        var end = Position(edge.To);
+
+                        bool inRoute = IsRouteEdge(
+                            edge.From, edge.To);
+
+                        bool available =
+                            IsOnline(edge.From) &&
+                            IsOnline(edge.To);
+
+                        <line x1="@start.X"
+                              y1="@start.Y"
+                              x2="@end.X"
+                              y2="@end.Y"
+                              class="@(inRoute
+                                  ? "mesh-route"
+                                  : available
+                                      ? "mesh-link"
+                                      : "mesh-broken")" />
+
+                        <svg:text x="@((start.X + end.X) / 2)"
+                              y="@((start.Y + end.Y) / 2 - 8)"
+                              text-anchor="middle"
+                              class="mesh-edge-label">
+                            @edge.Weight.ToString("0.#")
+                        </svg:text>
+                    }
+
+                    @foreach (var node in mesh.Nodes)
+                    {
+                        var position = Position(node.Id);
+
+                        string cssClass = node.IsGateway
+                            ? "mesh-gateway"
+                            : !node.Online
+                                ? "mesh-offline"
+                                : mesh.ReachableIds.Contains(node.Id)
+                                    ? "mesh-online"
+                                    : "mesh-isolated";
+
+                        <circle cx="@position.X"
+                                cy="@position.Y"
+                                r="@(node.IsGateway ? 34 : 25)"
+                                class="@cssClass" />
+
+                        <svg:text x="@position.X"
+                              y="@(position.Y + 5)"
+                              text-anchor="middle"
+                              class="mesh-node-text">
+                            @(node.IsGateway
+                                ? "GW"
+                                : node.Id.ToString())
+                        </svg:text>
+                        <svg:text x="@position.X"
+                                  y="@(position.Y + 48)"
+                                  text-anchor="middle"
+                                  class="mesh-node-label">
+                            @(node.IsGateway
+                                ? "Gateway"
+                                : $"Sensor {node.Id}")
+                        </svg:text>
+
+                    }
+
+                </svg>
+
+                <p class="mesh-legend">
+                    Green: Online | Red: Offline |
+                    Amber: Disconnected |
+                    Blue: Selected Route
+                </p>
+
+            </section>
+
+            <!-- SENSOR ROUTING -->
+
+            <section class="mesh-panel">
+
+                <h3>Sensor Routing &amp; Health</h3>
+
+                @if (mesh.Nodes.All(n => n.IsGateway))
+                {
+                    <p>No registered sensors found.</p>
+                }
+                else
+                {
+                    <label class="form-label">
+                        Search by Sensor ID or MAC Address
+                    </label>
+
+                    <input class="form-control mb-3"
+                           placeholder="Enter MAC or sensor ID"
+                           @bind="search"
+                           @bind:event="oninput" />
+
+                    <label class="form-label">
+                        Select Sensor
+                    </label>
+
+                    <select class="form-select mb-3"
+                            @bind="selectedSensorId">
+
+                        @foreach (var sensor in FilteredSensors())
+                        {
+                            <option value="@sensor.Id">
+                                Sensor @sensor.Id -
+                                @sensor.MacAddress
+                            </option>
+                        }
+
+                    </select>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+
+                        <button class="btn btn-primary"
+                                disabled="@busy"
+                                @onclick="FindRoute">
+                            Find Gateway Route
+                        </button>
+
+                        <button class="btn btn-outline-danger"
+                                disabled="@busy"
+                                @onclick="ToggleSensor">
+                            Toggle Sensor Status
+                        </button>
+
+                    </div>
+
+                    @if (route is not null)
+                    {
+                        <div class="mesh-result">
+
+                            <strong>
+                                @(route.Reachable
+                                    ? "Gateway Route Found"
+                                    : "No Route Available")
+                            </strong>
+
+                            @if (route.Reachable)
+                            {
+                                <p>
+                                    @string.Join(
+                                        " → ",
+                                        route.NodeIds.Select(NodeLabel))
+                                </p>
+
+                                <p>
+                                    Total Route Weight:
+                                    @route.TotalWeight.ToString("0.0")
+                                </p>
+                            }
+                            else
+                            {
+                                <p>
+                                    This sensor cannot currently
+                                    reach the gateway.
+                                </p>
+                            }
+
+                        </div>
+                    }
+
+                    <h4 class="mt-4">
+                        Connected Devices (BFS)
+                    </h4>
+
+                    <p>
+                        @string.Join(
+                            ", ",
+                            mesh.ReachableIds.Select(NodeLabel))
+                    </p>
+
+                    <h4>Minimum Spanning Tree</h4>
+
+                    <p>
+                        @mesh.MinimumSpanningTree.Count
+                        links | Total Weight:
+                        @mesh.TotalMstWeight.ToString("0.0")
+                    </p>
+                }
+
+            </section>
+
+        </div>
+
+        <!-- HISTORICAL TELEMETRY -->
+
+        @if (mesh.Nodes.Any(n => !n.IsGateway))
+        {
+            <section class="mesh-panel mt-4">
+
+                <h3>Historical Telemetry (AVL Tree)</h3>
+
+                <p>
+                    Select a UTC date/time range to retrieve
+                    historical readings for the selected sensor.
+                </p>
+
+                <div class="mesh-date-filters">
+
+                    <div>
+                        <label class="form-label">
+                            Start (UTC)
+                        </label>
+
+                        <input type="datetime-local"
+                               class="form-control"
+                               @bind="fromDate" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">
+                            End (UTC)
+                        </label>
+
+                        <input type="datetime-local"
+                               class="form-control"
+                               @bind="toDate" />
+                    </div>
+
+                    <button class="btn btn-primary"
+                            disabled="@busy"
+                            @onclick="LoadHistory">
+                        Search Telemetry
+                    </button>
+
+                </div>
+
+                @if (history is not null)
+                {
+                    <div class="mt-3">
+
+                        <p>
+                            <strong>Matching Readings:</strong>
+                            @history.TotalReadings
+                            |
+                            <strong>Indexed Readings:</strong>
+                            @history.TreeCount
+                            |
+                            <strong>AVL Height:</strong>
+                            @history.TreeHeight
+                        </p>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-striped">
+
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Sensor ID</th>
+                                        <th>Type</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var reading in
+                                        history.Readings.Take(250))
+                                    {
+                                        <tr>
+                                            <td>
+                                                @reading.TimestampUtc.ToString(
+                                                    "yyyy-MM-dd HH:mm:ss")
+                                            </td>
+
+                                            <td>@reading.SensorDeviceId</td>
+                                            <td>@reading.Kind</td>
+                                            <td>@reading.DisplayValue</td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        @if (history.TotalReadings > 250)
+                        {
+                            <p>
+                                Showing the first 250 readings.
+                                Narrow the date range for more detail.
+                            </p>
+                        }
+
+                    </div>
+                }
+
+            </section>
+        }
+    }
+</div>
+
+@code {
+
+    private MeshSnapshot? mesh;
+    private MeshRoute? route;
+    private TelemetryRangeResponse? history;
+
+    private int selectedSensorId;
+    private bool showMstOnly;
+    private bool busy;
+
+    private string search = "";
+    private string? error;
+
+    
+    private DateTime fromDate = DateTime.SpecifyKind(
+        DateTime.UtcNow.AddDays(-1),
+        DateTimeKind.Unspecified);
+
+    private DateTime toDate = DateTime.SpecifyKind(
+        DateTime.UtcNow.AddMinutes(5),
+        DateTimeKind.Unspecified);
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNetwork();
+    }
+
+    private async Task LoadNetwork()
+    {
+        busy = true;
+        error = null;
+
+        try
+        {
+            mesh = await Api.GetMeshAsync();
+
+            if (mesh is not null)
+            {
+                bool selectedExists = mesh.Nodes.Any(
+                    n => !n.IsGateway &&
+                         n.Id == selectedSensorId);
+
+                if (!selectedExists)
+                {
+                    selectedSensorId = mesh.Nodes
+                        .Where(n => !n.IsGateway)
+                        .Select(n => n.Id)
+                        .FirstOrDefault();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            error = "Unable to load topology: " + ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private IEnumerable<MeshVertex> FilteredSensors()
+    {
+        if (mesh is null)
+            return Enumerable.Empty<MeshVertex>();
+
+        return mesh.Nodes.Where(n =>
+            !n.IsGateway &&
+            (
+                string.IsNullOrWhiteSpace(search) ||
+                n.MacAddress.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) ||
+                n.Id.ToString().Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase)
+            ));
+    }
+
+    private IEnumerable<MeshEdge> DisplayEdges()
+    {
+        if (mesh is null)
+            return Enumerable.Empty<MeshEdge>();
+
+        return showMstOnly
+            ? mesh.MinimumSpanningTree
+            : mesh.Edges;
+    }
+
+    private string NodeLabel(int id)
+    {
+        return id == 0 ? "Gateway" : $"Sensor {id}";
+    }
+
+    private bool IsOnline(int id)
+    {
+        return mesh?.Nodes.FirstOrDefault(
+            n => n.Id == id)?.Online == true;
+    }
+
+    private bool IsRouteEdge(int from, int to)
+    {
+        if (route?.Reachable != true)
+            return false;
+
+        return route.NodeIds
+            .Zip(
+                route.NodeIds.Skip(1),
+                (a, b) =>
+                    (a == from && b == to) ||
+                    (a == to && b == from))
+            .Any(match => match);
+    }
+
+    private (double X, double Y) Position(int id)
+    {
+        if (id == 0)
+            return (380, 235);
+
+        var sensors = mesh?.Nodes
+            .Where(n => !n.IsGateway)
+            .ToList() ?? new List<MeshVertex>();
+
+        int index = sensors.FindIndex(n => n.Id == id);
+
+        double angle =
+            2 * Math.PI *
+            Math.Max(index, 0) /
+            Math.Max(1, sensors.Count)
+            - Math.PI / 2;
+
+        return (
+            380 + 275 * Math.Cos(angle),
+            235 + 175 * Math.Sin(angle)
+        );
+    }
+
+    private async Task FindRoute()
+    {
+        busy = true;
+        error = null;
+
+        try
+        {
+            route = await Api.GetMeshRouteAsync(
+                selectedSensorId);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ToggleSensor()
+    {
+        busy = true;
+        error = null;
+
+        try
+        {
+            bool currentlyOnline =
+                IsOnline(selectedSensorId);
+
+            bool success =
+                await Api.SetMeshNodeOnlineAsync(
+                    selectedSensorId,
+                    !currentlyOnline);
+
+            if (!success)
+            {
+                error = "Sensor status update failed.";
+                return;
+            }
+
+            mesh = await Api.GetMeshAsync();
+
+            route = await Api.GetMeshRouteAsync(
+                selectedSensorId);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+   
+    private async Task LoadHistory()
+    {
+        busy = true;
+        error = null;
+
+        try
+        {
+            if (fromDate > toDate)
+            {
+                error = "Start date must be before end date.";
+                return;
+            }
+
+            var fromUtc = DateTime.SpecifyKind(
+                fromDate, DateTimeKind.Utc);
+
+            var toUtc = DateTime.SpecifyKind(
+                toDate, DateTimeKind.Utc);
+
+            history = await Api.GetMeshTelemetryAsync(
+                selectedSensorId,
+                fromUtc,
+                toUtc);
+        }
+        catch (Exception ex)
+        {
+            error = "Unable to load telemetry: " + ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+}
