@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿
+using Microsoft.Extensions.Hosting;
 
 namespace SmartX.Api.Services;
 
@@ -6,15 +7,18 @@ public class TelemetryQueueProcessor : BackgroundService
 {
     private readonly RealTimeDataStore _dataStore;
     private readonly TelemetryIngestionService _ingestion;
+    private readonly TelemetryHistoryIndex _history;
     private readonly ILogger<TelemetryQueueProcessor> _logger;
 
     public TelemetryQueueProcessor(
         RealTimeDataStore dataStore,
         TelemetryIngestionService ingestion,
+        TelemetryHistoryIndex history,
         ILogger<TelemetryQueueProcessor> logger)
     {
         _dataStore = dataStore;
         _ingestion = ingestion;
+        _history = history;
         _logger = logger;
     }
 
@@ -35,12 +39,16 @@ public class TelemetryQueueProcessor : BackgroundService
 
                 try
                 {
-                    var record = _ingestion.IngestReading(item.Reading);
+                    var record =
+                        _ingestion.IngestReading(item.Reading);
 
-                    // Record the processed telemetry in chronological order.
+                    // Maintain the existing telemetry timeline.
                     _dataStore.AddTimelineReading(record);
 
-                    // Record the actual processing order.
+                    // Add telemetry to persistent AVL history.
+                    _history.Add(record);
+
+                    // Preserve the existing processing-order tracking.
                     _dataStore.RecordProcessing(
                         item.Reading.SensorDeviceId,
                         _dataStore.IsCriticalReading(item.Reading));
@@ -50,14 +58,16 @@ public class TelemetryQueueProcessor : BackgroundService
                 catch (ArgumentException ex)
                 {
                     _logger.LogWarning(
-                        ex, "Invalid telemetry reading.");
+                        ex,
+                        "Invalid telemetry reading.");
 
                     item.Completion.TrySetException(ex);
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(
-                        ex, "Telemetry processing failed.");
+                        ex,
+                        "Telemetry processing failed.");
 
                     item.Completion.TrySetException(ex);
                 }
@@ -66,7 +76,7 @@ public class TelemetryQueueProcessor : BackgroundService
         catch (OperationCanceledException)
             when (stoppingToken.IsCancellationRequested)
         {
-            // Normal shutdown
+            // Normal shutdown.
         }
     }
 }
