@@ -6,14 +6,21 @@
 
 <div class="mesh-page container-fluid py-4">
 
-    <div class="mesh-header">
-        <div>
+    <div class="smartx-page-hero mesh-hero">
+        <div class="smartx-page-hero-content">
+            <div class="smartx-page-hero-eyebrow">
+                NETWORK TOPOLOGY
+            </div>
+
             <h1>Network Topology &amp; Mesh Routing</h1>
-            <p>Monitor ESP32 sensors, network connectivity,
-                routing and historical telemetry.</p>
+
+            <p>
+                Monitor ESP32 sensors, network connectivity,
+                routing and historical telemetry.
+            </p>
         </div>
 
-        <button class="btn btn-outline-primary"
+        <button class="btn btn-light mesh-hero-button"
                 @onclick="LoadNetwork"
                 disabled="@busy">
             Refresh Network
@@ -156,7 +163,7 @@
                 <p class="mesh-legend">
                     Green: Online | Red: Offline |
                     Amber: Disconnected |
-                    Blue: Selected Route
+                    Magenta: Selected Route
                 </p>
 
             </section>

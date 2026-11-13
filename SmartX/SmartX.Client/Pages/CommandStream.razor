@@ -6,14 +6,24 @@
 @inject SmartXApiClient ApiClient
 @implements IAsyncDisposable
 
+
 <PageTitle>Command Stream | Smart-X</PageTitle>
+
 <div class="smartx-command-page">
 
-<h1 class="mb-2">Real-Time Command Stream</h1>
-<p class="text-muted">
-    Manage simulated IoT devices, issue manual commands
-    and review command history.
-</p>
+    <div class="smartx-page-hero">
+
+    <div class="smartx-page-hero-eyebrow">
+        REAL-TIME DEVICE CONTROL
+    </div>
+
+    <h1>Real-Time Command Stream</h1>
+
+    <p>
+        Manage simulated IoT devices, issue manual commands
+        and review command history.
+    </p>
+</div>
 
 @if (!string.IsNullOrEmpty(message))
 {
@@ -493,8 +503,8 @@
         }
     </div>
 </div>
-</div>
 
+</div>
 
 @code {
     private List<SensorDevice> sensors = new();

@@ -316,10 +316,12 @@
     font-weight: 700;
 }
 
-    .module-status.active {
+    .module-status.active,
+    .module-status.available {
         color: #8a2458;
         background: #f9d9e9;
     }
+
 
     .module-status.coming {
         color: #777;

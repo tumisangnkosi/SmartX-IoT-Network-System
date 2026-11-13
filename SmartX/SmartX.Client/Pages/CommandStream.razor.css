@@ -424,5 +424,62 @@
             width: 100%;
             border-radius: 9px !important;
         }
+
+    /* Close the mobile media query */
 }
 
+/* ============================================
+   SMART-X COMMAND STREAM HERO
+   Applies to all screen sizes
+   ============================================ */
+
+.smartx-command-page .smartx-page-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 28px;
+    padding: 42px 48px;
+    border-radius: 24px;
+    background: linear-gradient( 125deg, #541638 0%, #a82470 60%, #e982b4 100% );
+    color: #ffffff;
+    font-family: "Segoe UI", Arial, sans-serif;
+    box-shadow: 0 14px 32px rgba(116, 25, 75, 0.16);
+}
+
+.smartx-command-page .smartx-page-hero-eyebrow {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #ffe3f0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.smartx-command-page .smartx-page-hero h1 {
+    margin: 0 0 16px;
+    color: #ffffff;
+    font-size: clamp(34px, 4vw, 54px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.4px;
+}
+
+.smartx-command-page .smartx-page-hero p {
+    max-width: 800px;
+    margin: 0;
+    color: #ffe5f1;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+@media (max-width: 760px) {
+    .smartx-command-page .smartx-page-hero {
+        padding: 30px 24px;
+        border-radius: 20px;
+    }
+
+        .smartx-command-page .smartx-page-hero h1 {
+            font-size: 32px;
+        }
+}
