@@ -116,6 +116,7 @@ namespace SmartX.Api
             app.MapSensorEndpoints();
             app.MapTelemetryEndpoints();
             app.MapTelemetryRangeEndpoints();
+            app.MapNetworkTopologyEndpoints();
             app.MapDeploymentEndpoints();
             app.MapTelemetryBatchEndpoints();
             app.MapMediaEndpoints();
